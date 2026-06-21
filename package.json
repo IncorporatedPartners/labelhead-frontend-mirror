@@ -1,0 +1,51 @@
+{
+  "name": "labelhead",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=5173 --host=0.0.0.0",
+    "build": "npm run check:prize-leak && vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "check:prize-leak": "node scripts/check-prize-leak.mjs",
+    "lint:brand": "node scripts/brand-lint.mjs",
+    "test:contracts": "tsx scripts/contract-conformance.ts",
+    "verify:fe01": "npm run test:contracts && npm run lint:brand",
+    "cycle": "node scripts/cycle-automation.mjs",
+    "cycle:bots": "node scripts/cycle-automation.mjs --bots",
+    "cycle:rivals": "node scripts/cycle-automation.mjs --rivals",
+    "cycle:score": "node scripts/cycle-automation.mjs --score",
+    "seed:bots": "node scripts/seed-bot-rosters.mjs",
+    "focal-points": "tsx scripts/detect-focal-points.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.29.0",
+    "@supabase/supabase-js": "^2.99.1",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "better-sqlite3": "^12.4.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.13.1",
+    "recharts": "^3.7.0",
+    "swr": "^2.4.1",
+    "tailwind-merge": "^3.5.0",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
