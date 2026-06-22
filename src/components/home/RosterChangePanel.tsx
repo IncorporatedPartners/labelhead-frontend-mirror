@@ -5,7 +5,7 @@ import { useArtistsWithMetrics } from '../../hooks/useArtistsWithMetrics';
 import { useCurrentWindow, usePendingChanges, submitRosterChange, cancelRosterChange } from '../../hooks/useWindowScoring';
 import { useToast } from '../../context/ToastContext';
 import { ArtistImage } from '../ArtistImage';
-import { deltaToMomentum } from '../../utils/momentum';
+import { useBulkMomentum } from '../../hooks/useBulkMomentum';
 import type { ArtistWithMetrics } from '../../lib/api';
 
 interface RosterChangePanelProps {
@@ -18,6 +18,9 @@ const TIER_FILTERS = ['All', 'Major', 'Rising', 'Inflection', 'Sleeper', 'Watch'
 const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }) => {
   const { roster, rosterArtists } = useRoster();
   const { artists: liveArtists } = useArtistsWithMetrics();
+  // Canonical Momentum for the draft pool (corrected composite by DB id).
+  const liveIds = useMemo(() => (liveArtists ?? []).map((a) => a.id), [liveArtists]);
+  const { momentumById } = useBulkMomentum(liveIds);
   const { data: currentWindow } = useCurrentWindow();
   const { data: pendingChanges } = usePendingChanges(roster?.id);
   const { showToast } = useToast();
@@ -63,15 +66,15 @@ const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }
       result = result.filter((a) => a.name.toLowerCase().includes(q));
     }
 
-    // Sort by momentum descending
+    // Sort by corrected Momentum descending; honest-empty (unscored) sorts last.
     result.sort((a, b) => {
-      const mA = a.listenersDelta ? deltaToMomentum(a.listenersDelta) : 0;
-      const mB = b.listenersDelta ? deltaToMomentum(b.listenersDelta) : 0;
+      const mA = momentumById.get(a.id) ?? -Infinity;
+      const mB = momentumById.get(b.id) ?? -Infinity;
       return mB - mA;
     });
 
     return result.slice(0, 50);
-  }, [liveArtists, rosterArtists, searchQuery, activeTier]);
+  }, [liveArtists, rosterArtists, searchQuery, activeTier, momentumById]);
 
   const handleConfirm = async () => {
     if (!roster?.id || !releasingArtistId || !selectedAddArtist) return;
@@ -125,7 +128,7 @@ const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }
         <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
           <h2
             className="text-[18px] font-[700] text-text-heading"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+            style={{ fontFamily: "var(--font-sans)" }}
           >
             Manage Roster
           </h2>
@@ -142,7 +145,7 @@ const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }
           <div className="border-b border-border-subtle px-5 py-4">
             <div
               className="mb-3 text-[10px] font-[600] uppercase tracking-[0.12em] text-text-metadata"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+              style={{ fontFamily: "var(--font-sans)" }}
             >
               Current Roster
             </div>
@@ -205,7 +208,7 @@ const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }
             <div className="px-5 py-4">
               <div
                 className="mb-3 text-[10px] font-[600] uppercase tracking-[0.12em] text-text-metadata"
-                style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+                style={{ fontFamily: "var(--font-sans)" }}
               >
                 Sign Replacement
               </div>
@@ -242,9 +245,7 @@ const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }
               {/* Artist list */}
               <div className="max-h-[300px] space-y-1 overflow-y-auto">
                 {filteredArtists.map((artist) => {
-                  const momentum = artist.listenersDelta
-                    ? deltaToMomentum(artist.listenersDelta)
-                    : 0;
+                  const momentum = momentumById.get(artist.id); // honest-empty when unscored
                   return (
                     <button
                       key={artist.id}
@@ -270,7 +271,7 @@ const RosterChangePanel: React.FC<RosterChangePanelProps> = ({ isOpen, onClose }
                         </div>
                       </div>
                       <div className="shrink-0 text-[13px] font-[700] tabular-nums text-brand-accent">
-                        {momentum.toFixed(1)}
+                        {momentum == null ? '—' : momentum.toFixed(1)}
                       </div>
                       {artist.ownership != null && (
                         <div className="shrink-0 text-[11px] tabular-nums text-text-metadata">

@@ -66,13 +66,13 @@ const LeaderboardEmpty: React.FC = () => (
       FOUNDING SEASON
     </div>
     <div style={{
-      fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 28, fontWeight: 800,
+      fontFamily: "var(--font-sans)", fontSize: 28, fontWeight: 800,
       color: '#F2F0EB', lineHeight: 1.1, maxWidth: 340,
     }}>
       Season scoring begins at first roster lock.
     </div>
     <div style={{
-      fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14,
+      fontFamily: "var(--font-sans)", fontSize: 14,
       color: '#888', maxWidth: 300, lineHeight: 1.6,
     }}>
       Sign your artists and lock your roster to start competing.

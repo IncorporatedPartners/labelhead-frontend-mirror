@@ -50,7 +50,7 @@ function ShareButton({ claim }: { claim: PrizeClaim }) {
         border: `1px solid ${CYAN_BORDER}`, borderRadius: 8,
         background: CYAN_DIM, color: CYAN,
         padding: '10px 20px', cursor: 'pointer',
-        fontFamily: "'Cabinet Grotesk', sans-serif",
+        fontFamily: "var(--font-sans)",
         fontSize: 13, fontWeight: 700, letterSpacing: '0.04em',
         transition: 'opacity 0.15s',
       }}
@@ -132,7 +132,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
     border: '1px solid rgba(255,255,255,0.1)',
     borderRadius: 10, padding: '12px 14px',
     color: '#F2F0EB', fontSize: 14,
-    fontFamily: "'Cabinet Grotesk', sans-serif",
+    fontFamily: "var(--font-sans)",
     outline: 'none', boxSizing: 'border-box',
   };
 
@@ -141,14 +141,14 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
     fontSize: 10, fontWeight: 700, letterSpacing: '0.1em',
     color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase',
     marginBottom: 8,
-    fontFamily: "'Cabinet Grotesk', sans-serif",
+    fontFamily: "var(--font-sans)",
   };
 
   const primaryBtn: React.CSSProperties = {
     width: '100%', height: 46,
     background: CYAN, color: '#0A0A0A',
     border: 'none', borderRadius: 10,
-    fontFamily: "'Cabinet Grotesk', sans-serif",
+    fontFamily: "var(--font-sans)",
     fontSize: 14, fontWeight: 700, letterSpacing: '0.04em',
     cursor: 'pointer', display: 'flex',
     alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -188,19 +188,19 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               <div style={{
                 fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
                 color: CYAN, textTransform: 'uppercase', marginBottom: 12,
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
               }}>
                 {label} Winner
               </div>
               <h2 style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 40, fontWeight: 900, color: '#F2F0EB',
                 margin: '0 0 8px', lineHeight: 1,
               }}>
                 ${claim.prize_amount.toLocaleString()}
               </h2>
               <p style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 15, color: 'rgba(255,255,255,0.5)', margin: '0 0 24px',
               }}>
                 You had the highest score. The culture saw it first.
@@ -216,7 +216,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
             }}>
               <div style={{
                 display: 'flex', justifyContent: 'space-between',
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,255,255,0.5)',
               }}>
                 <span>Competition</span>
@@ -224,7 +224,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               </div>
               <div style={{
                 display: 'flex', justifyContent: 'space-between', marginTop: 10,
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,255,255,0.5)',
               }}>
                 <span>Your score</span>
@@ -234,7 +234,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               </div>
               <div style={{
                 display: 'flex', justifyContent: 'space-between', marginTop: 10,
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,255,255,0.5)',
               }}>
                 <span>Payout</span>
@@ -260,24 +260,24 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               <div style={{
                 fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
                 color: CYAN, textTransform: 'uppercase', marginBottom: 12,
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
               }}>
                 Prize Terms
               </div>
               <h2 style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 24, fontWeight: 800, color: '#F2F0EB', margin: '0 0 16px',
               }}>
                 Before we pay you.
               </h2>
               <div style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14,
+                fontFamily: "var(--font-sans)", fontSize: 14,
                 color: 'rgba(255,255,255,0.5)', lineHeight: 1.6, marginBottom: 16,
               }}>
                 <strong style={{ color: '#F2F0EB' }}>Prize pool:</strong> ${claim.prize_amount.toLocaleString()} — funded by LabelHead sponsors. No entry fee was collected from any competitor.
               </div>
               <div style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,255,255,0.45)', lineHeight: 1.6,
               }}>
                 Prizes are subject to applicable taxes. Recipients receiving $600 or more in a calendar year will receive an IRS Form 1099-MISC. You are responsible for reporting prize income. LabelHead does not withhold taxes.
@@ -290,7 +290,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                 }}>
                   <AlertCircle size={14} color="#FFA800" style={{ flexShrink: 0, marginTop: 2 }} />
                   <span style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 12,
+                    fontFamily: "var(--font-sans)", fontSize: 12,
                     color: 'rgba(255,168,0,0.8)', lineHeight: 1.5,
                   }}>
                     Season prize requires a completed W-9 form. We'll contact you at your registered email to collect this before payment.
@@ -333,7 +333,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                     {checked && <Check size={12} color="#0A0A0A" />}
                   </div>
                   <span style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                    fontFamily: "var(--font-sans)", fontSize: 13,
                     color: 'rgba(255,255,255,0.6)', lineHeight: 1.5,
                   }}>
                     {checkLabel}
@@ -352,7 +352,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
 
             <button onClick={onDismiss} style={{
               display: 'block', width: '100%', background: 'none', border: 'none',
-              fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 12, color: '#444',
+              fontFamily: "var(--font-sans)", fontSize: 12, color: '#444',
               cursor: 'pointer', marginTop: 12, textAlign: 'center',
             }}>
               I'll claim later
@@ -367,18 +367,18 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               <div style={{
                 fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
                 color: CYAN, textTransform: 'uppercase', marginBottom: 12,
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
               }}>
                 Payment Method
               </div>
               <h2 style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 24, fontWeight: 800, color: '#F2F0EB', margin: '0 0 6px',
               }}>
                 How do you want to get paid?
               </h2>
               <p style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,255,255,0.4)', margin: 0,
               }}>
                 Payment sent same day after verification.
@@ -399,7 +399,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                   }}
                 >
                   <span style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14, fontWeight: 600,
+                    fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 600,
                     color: paymentMethod === option.id ? CYAN : '#F2F0EB',
                   }}>
                     {option.label}
@@ -432,7 +432,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                     padding: '12px 14px', borderRadius: 10,
                     background: 'rgba(255,255,255,0.03)',
                     border: '1px solid rgba(255,255,255,0.06)',
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     fontSize: 13, color: 'rgba(255,255,255,0.4)',
                   }}>
                     Check will be mailed to the address you provide in the next step.
@@ -445,7 +445,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               <div style={{
                 marginTop: 20, padding: '14px', borderRadius: 10,
                 background: 'rgba(255,168,0,0.06)', border: '1px solid rgba(255,168,0,0.15)',
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,168,0,0.7)', lineHeight: 1.5,
               }}>
                 Wire instructions will be sent to your registered email after your claim is verified.
@@ -469,18 +469,18 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
               <div style={{
                 fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
                 color: CYAN, textTransform: 'uppercase', marginBottom: 12,
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
               }}>
                 Identity Verification
               </div>
               <h2 style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 24, fontWeight: 800, color: '#F2F0EB', margin: '0 0 6px',
               }}>
                 One last step.
               </h2>
               <p style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13,
+                fontFamily: "var(--font-sans)", fontSize: 13,
                 color: 'rgba(255,255,255,0.4)', margin: 0,
               }}>
                 Required for prize disbursement and tax reporting.
@@ -523,7 +523,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                     style={{ ...inputStyle, letterSpacing: '0.3em', width: 100 }}
                   />
                   <div style={{
-                    marginTop: 8, fontFamily: "'Cabinet Grotesk', sans-serif",
+                    marginTop: 8, fontFamily: "var(--font-sans)",
                     fontSize: 11, color: 'rgba(255,255,255,0.3)', lineHeight: 1.5,
                   }}>
                     Required for W-9 compliance. Full SSN collected by secure form before payment.
@@ -547,7 +547,7 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
             <div style={{
               marginTop: 16, padding: '10px 12px', borderRadius: 8,
               background: 'rgba(255,255,255,0.03)',
-              fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 11,
+              fontFamily: "var(--font-sans)", fontSize: 11,
               color: 'rgba(255,255,255,0.3)', lineHeight: 1.5,
             }}>
               Your information is used solely for prize payment and required tax reporting. It is not shared with third parties or used for marketing.
@@ -581,13 +581,13 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                 <Check size={28} color="#00C48C" />
               </div>
               <h2 style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 26, fontWeight: 800, color: '#F2F0EB', margin: '0 0 12px',
               }}>
                 Claim submitted.
               </h2>
               <p style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 15, color: 'rgba(255,255,255,0.5)', margin: '0 0 24px',
               }}>
                 We're processing your payment now. You'll receive a confirmation email once it's on the way.
@@ -608,12 +608,12 @@ export const WinCelebrationModal: React.FC<WinCelebrationModalProps> = ({
                 ].map(({ label: l, value }) => (
                   <div key={l}>
                     <div style={{
-                      fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 10,
+                      fontFamily: "var(--font-sans)", fontSize: 10,
                       color: 'rgba(255,255,255,0.35)', fontWeight: 700,
                       letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4,
                     }}>{l}</div>
                     <div style={{
-                      fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14,
+                      fontFamily: "var(--font-sans)", fontSize: 14,
                       color: '#F2F0EB', fontWeight: 600,
                     }}>{value}</div>
                   </div>

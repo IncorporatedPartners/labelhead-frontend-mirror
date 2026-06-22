@@ -143,7 +143,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                 <div className="flex items-center gap-2">
                   <h2
                     className="text-[22px] font-[700]"
-                    style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+                    style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
                   >
                     {artist.name}
                   </h2>
@@ -171,7 +171,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                 <p
                   className="text-[12px] leading-relaxed"
                   style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     color: 'rgba(234,234,234,0.35)',
                   }}
                 >
@@ -188,7 +188,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                 <div
                   className="text-[32px] font-[700] tabular-nums"
                   style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     color: '#00E5C8',
                   }}
                 >
@@ -196,7 +196,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                 </div>
                 <div
                   className="text-[9px] uppercase tracking-[0.1em]"
-                  style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.22)' }}
+                  style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.22)' }}
                 >
                   Momentum
                 </div>
@@ -205,7 +205,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
               <span
                 className="rounded px-2 py-1 text-[9px] font-[700] uppercase tracking-[0.08em]"
                 style={{
-                  fontFamily: "'Cabinet Grotesk', sans-serif",
+                  fontFamily: "var(--font-sans)",
                   background: isCrowded ? 'rgba(255,71,87,0.12)' : 'rgba(0,229,200,0.08)',
                   border: `1px solid ${isCrowded ? 'rgba(255,71,87,0.2)' : 'rgba(0,229,200,0.28)'}`,
                   color: isCrowded ? '#FF4757' : '#00E5C8',
@@ -230,7 +230,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                     </svg>
                     <span
                       className="text-[10px] font-[600] uppercase tracking-[0.08em]"
-                      style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#FAC775' }}
+                      style={{ fontFamily: "var(--font-sans)", color: '#FAC775' }}
                     >
                       Analytics Locked
                     </span>
@@ -283,7 +283,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
               </div>
               <p
                 className="mt-2 text-[13px] italic"
-                style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+                style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
               >
                 {artist.signalQuote || artist.signalSource}
               </p>
@@ -310,7 +310,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                     </svg>
                     <span
                       className="text-[10px] font-[600] uppercase tracking-[0.08em]"
-                      style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: STAFF_COLORS.ar }}
+                      style={{ fontFamily: "var(--font-sans)", color: STAFF_COLORS.ar }}
                     >
                       A&R Intel Locked
                     </span>
@@ -341,7 +341,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                       </div>
                       <span
                         className="text-[11px] font-[600]"
-                        style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+                        style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
                       >
                         {arStaff?.name}
                       </span>
@@ -358,7 +358,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                     </div>
                     <p
                       className="mt-2 pl-8 text-[12px]"
-                      style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+                      style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
                     >
                       "{disagreement.arPosition.text}"
                     </p>
@@ -377,7 +377,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                       </div>
                       <span
                         className="text-[11px] font-[600]"
-                        style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+                        style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
                       >
                         {anStaff?.name}
                       </span>
@@ -394,7 +394,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                     </div>
                     <p
                       className="mt-2 pl-8 text-[12px]"
-                      style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+                      style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
                     >
                       "{disagreement.anPosition.text}"
                     </p>
@@ -419,7 +419,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                     </div>
                     <p
                       className="text-[12px]"
-                      style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+                      style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
                     >
                       {artist.signalSource}. Window closes in {artist.windowDays} days.
                     </p>
@@ -440,7 +440,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                 >
                   <span
                     className="text-[12px] font-[600]"
-                    style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#00E5C8' }}
+                    style={{ fontFamily: "var(--font-sans)", color: '#00E5C8' }}
                   >
                     ✓ On your roster
                   </span>
@@ -455,7 +455,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                 >
                   <span
                     className="text-[12px] font-[600]"
-                    style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#FAC775' }}
+                    style={{ fontFamily: "var(--font-sans)", color: '#FAC775' }}
                   >
                     In signing queue
                   </span>
@@ -466,7 +466,7 @@ export const ArtistDetailDrawer: React.FC<ArtistDetailDrawerProps> = ({
                   onClick={() => onDraft(artist.id)}
                   className="w-full rounded-lg py-3 text-[12px] font-[700] uppercase tracking-[0.1em] transition-all duration-200 hover:brightness-110"
                   style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     background: '#00E5C8',
                     color: '#0B0B0F',
                   }}

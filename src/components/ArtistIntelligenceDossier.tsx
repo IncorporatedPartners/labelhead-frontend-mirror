@@ -15,7 +15,7 @@ const C = {
   green: '#00C48C', red: '#FF4D4D', purple: '#A78BFA',
 };
 
-const base: React.CSSProperties = { fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif', textRendering: 'optimizeLegibility', boxSizing: 'border-box' };
+const base: React.CSSProperties = { fontFamily: 'var(--font-sans)', textRendering: 'optimizeLegibility', boxSizing: 'border-box' };
 const tnum: React.CSSProperties = { fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' };
 const sectionLabel: React.CSSProperties = { ...base, color: C.ts, fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em' };
 
@@ -207,7 +207,7 @@ export const ArtistIntelligenceDossier: React.FC<ArtistIntelligenceDossierProps>
           <div style={{ height: 80, marginBottom: 10 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={pointsData}>
-                <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: C.tm, fontSize: 10, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }} />
+                <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: C.tm, fontSize: 10, fontFamily: 'var(--font-sans)' }} />
                 <Bar dataKey="points" radius={[3, 3, 0, 0]} fill={C.cyan} background={{ fill: C.subtle, radius: 3 }} />
               </BarChart>
             </ResponsiveContainer>
@@ -301,8 +301,8 @@ export const ArtistIntelligenceDossier: React.FC<ArtistIntelligenceDossierProps>
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke={C.subtle} strokeDasharray="2 6" />
-              <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: C.tm, fontSize: 10, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif', fontWeight: 500 }} />
-              <YAxis orientation="right" axisLine={false} tickLine={false} tick={{ fill: C.tm, fontSize: 10, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif', fontWeight: 500 }} />
+              <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: C.tm, fontSize: 10, fontFamily: 'var(--font-sans)', fontWeight: 500 }} />
+              <YAxis orientation="right" axisLine={false} tickLine={false} tick={{ fill: C.tm, fontSize: 10, fontFamily: 'var(--font-sans)', fontWeight: 500 }} />
               <Tooltip content={<TooltipBox />} cursor={{ stroke: C.subtle }} />
               <Area type="monotone" dataKey="score" stroke="none" fill="url(#dossierMomentumFill)" />
               <Line type="monotone" dataKey="score" stroke={C.cyan} strokeWidth={2} dot={{ r: 3, fill: C.cyan, stroke: C.cyan }} activeDot={{ r: 5, fill: C.cyan, stroke: '#141414', strokeWidth: 2 }} />

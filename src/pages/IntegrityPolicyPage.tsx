@@ -9,7 +9,7 @@ const pageWrap: React.CSSProperties = {
 
 const overline: React.CSSProperties = {
   color: '#00E5FF',
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 10,
   fontWeight: 800,
   letterSpacing: '0.14em',
@@ -19,7 +19,7 @@ const overline: React.CSSProperties = {
 
 const h1: React.CSSProperties = {
   color: '#F2F0EB',
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 44,
   fontWeight: 900,
   lineHeight: 1.05,
@@ -28,7 +28,7 @@ const h1: React.CSSProperties = {
 
 const meta: React.CSSProperties = {
   color: '#6F6B63',
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 13,
   lineHeight: 1.6,
   fontVariantNumeric: 'tabular-nums',
@@ -37,7 +37,7 @@ const meta: React.CSSProperties = {
 
 const sectionTitle: React.CSSProperties = {
   color: '#F2F0EB',
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 20,
   fontWeight: 800,
   lineHeight: 1.2,
@@ -46,7 +46,7 @@ const sectionTitle: React.CSSProperties = {
 
 const paragraph: React.CSSProperties = {
   color: '#A5A099',
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 15,
   lineHeight: 1.75,
   margin: '0 0 14px',

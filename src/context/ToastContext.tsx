@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               borderLeft: `3px solid ${colors[t.type]}`,
               borderRadius: 6,
               padding: '10px 16px',
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: 13,
               color: '#F2F0EB',
               maxWidth: 320,

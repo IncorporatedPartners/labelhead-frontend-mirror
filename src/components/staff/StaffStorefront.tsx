@@ -33,7 +33,7 @@ export const StaffStorefront: React.FC<StaffStorefrontProps> = ({ onGetStaffPass
         </div>
         <h1
           className="mt-3 text-[32px] font-[800] leading-[1.1] tracking-[-0.02em] text-text-heading md:text-[44px]"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+          style={{ fontFamily: "var(--font-sans)" }}
         >
           Hire your front office.
         </h1>
@@ -58,7 +58,7 @@ export const StaffStorefront: React.FC<StaffStorefrontProps> = ({ onGetStaffPass
           One pass · Jordan + Marcus live now
         </div>
         <div className="flex items-baseline gap-1.5">
-          <span className="text-[34px] font-[800] tabular-nums text-text-heading" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+          <span className="text-[34px] font-[800] tabular-nums text-text-heading" style={{ fontFamily: "var(--font-sans)" }}>
             {STAFF_PASS_PRICE.split('/')[0]}
           </span>
           <span className="text-[14px] text-text-muted">/mo</span>
@@ -80,7 +80,7 @@ export const StaffStorefront: React.FC<StaffStorefrontProps> = ({ onGetStaffPass
         <div className="flex items-center gap-2">
           <Lock size={13} style={{ color: 'rgba(234,234,234,0.4)' }} />
           <div>
-            <div className="text-[14px] font-[700] text-text-heading" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+            <div className="text-[14px] font-[700] text-text-heading" style={{ fontFamily: "var(--font-sans)" }}>
               {PRESS_ROOM.name}
               <span className="ml-2 text-[11px] font-[600] uppercase tracking-[0.1em] text-text-metadata">Separate product</span>
             </div>

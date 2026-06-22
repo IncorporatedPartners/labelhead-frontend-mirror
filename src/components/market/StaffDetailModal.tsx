@@ -77,13 +77,13 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               <div>
                 <div
                   className="text-[18px] font-[600]"
-                  style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+                  style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
                 >
                   {profile.name}
                 </div>
                 <div
                   className="text-[12px]"
-                  style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+                  style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
                 >
                   {profile.role}
                 </div>
@@ -132,7 +132,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               </div>
               <p
                 className="text-[13px] leading-[1.65]"
-                style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.7)' }}
+                style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.7)' }}
               >
                 {profile.whoTheyAre}
               </p>
@@ -151,7 +151,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   <li
                     key={i}
                     className="flex items-start gap-2 text-[12px] leading-[1.6]"
-                    style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.7)' }}
+                    style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.7)' }}
                   >
                     <span style={{ color }} className="mt-0.5">•</span>
                     {item}
@@ -170,7 +170,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               </div>
               <p
                 className="text-[13px] leading-[1.65]"
-                style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.7)' }}
+                style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.7)' }}
               >
                 {profile.strategicEdge}
               </p>
@@ -192,7 +192,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 </div>
                 <p
                   className="text-[13px] leading-[1.6]"
-                  style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.7)' }}
+                  style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.7)' }}
                 >
                   Better information, earlier. The engine scores the artists; {profile.name} helps
                   you read what those scores mean for your roster and which calls to make. A
@@ -213,7 +213,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 </div>
                 <p
                   className="text-[13px] leading-[1.65]"
-                  style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.7)' }}
+                  style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.7)' }}
                 >
                   {profile.disagreesNote}
                 </p>
@@ -228,7 +228,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   onClick={() => onHire?.(staffId)}
                   className="w-full cursor-pointer border-none text-[12px] font-[700] uppercase tracking-[0.08em] transition-all duration-150 hover:brightness-110"
                   style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     background: color,
                     color: '#0B0B0F',
                     borderRadius: 20,
@@ -246,7 +246,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 type="button"
                 onClick={onClose}
                 className="cursor-pointer border-none bg-transparent text-[11px] transition-colors hover:text-[#EAEAEA]"
-                style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+                style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
               >
                 Dismiss
               </button>

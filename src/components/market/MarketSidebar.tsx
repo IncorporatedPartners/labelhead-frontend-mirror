@@ -64,14 +64,14 @@ const StaffRow: React.FC<{
       <div className="flex-1" style={{ minWidth: 0, overflow: 'hidden' }}>
         <div
           className="block overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-[500]"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+          style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
         >
           {staff.name}
         </div>
         <div
           className="mt-0.5 block overflow-hidden text-ellipsis whitespace-nowrap text-[10px]"
           style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             color: staff.isActive ? 'rgba(234,234,234,0.45)' : 'rgba(234,234,234,0.22)',
           }}
         >
@@ -115,13 +115,13 @@ const TopArtistRow: React.FC<{
       <div className="flex-1" style={{ minWidth: 0, overflow: 'hidden' }}>
         <div
           className="block overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-[500]"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+          style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
         >
           {artist.name}
         </div>
         <div
           className="mt-0.5 flex items-center gap-1.5 text-[10px]"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+          style={{ fontFamily: "var(--font-sans)" }}
         >
           <span style={{ color: 'rgba(234,234,234,0.45)' }}>{artist.genre}</span>
           <span style={{ color: 'rgba(234,234,234,0.22)' }}>•</span>
@@ -158,7 +158,7 @@ const SignalRow: React.FC<{ artist: ArtistSignal; compact?: boolean }> = ({ arti
         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
           <div
             className="block overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-[500]"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+            style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
           >
             {artist.name}
           </div>
@@ -238,7 +238,7 @@ export const MarketSidebar: React.FC<MarketSidebarProps> = ({
             <Link
               to="/artists"
               className="flex items-center gap-1 text-[10px] font-[500] uppercase tracking-[0.06em] transition-colors hover:text-[#00E5C8]"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.45)' }}
+              style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.45)' }}
             >
               View All
               <ChevronRight className="h-3 w-3" />
@@ -256,7 +256,7 @@ export const MarketSidebar: React.FC<MarketSidebarProps> = ({
           <Link
             to="/artists"
             className="mt-3 block text-center text-[11px] transition-colors hover:text-[#00E5C8]"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.35)' }}
+            style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.35)' }}
           >
             + {artistCount - displayArtists.length} more artists →
           </Link>
@@ -275,7 +275,7 @@ export const MarketSidebar: React.FC<MarketSidebarProps> = ({
             <div
               className={`mt-3 rounded-xl px-3 py-4 text-[11px] ${marketGlowTier1Class}`}
               style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 background: '#111118',
                 border: '1px solid rgba(255,255,255,0.07)',
                 color: 'rgba(234,234,234,0.22)',

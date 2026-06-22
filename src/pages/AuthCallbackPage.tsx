@@ -181,13 +181,13 @@ export const AuthCallbackPage = () => {
           color: '#ff5050',
         }}>!</div>
         <div style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 16,
           fontWeight: 700,
           color: '#F2F0EB',
         }}>Something went wrong</div>
         <div style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 13,
           color: '#888',
           maxWidth: 300,
@@ -202,7 +202,7 @@ export const AuthCallbackPage = () => {
             color: '#0A0A0A',
             border: 'none',
             borderRadius: 20,
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',

@@ -46,7 +46,7 @@ const V = {
   green:  '#00C48C',
   red:    '#FF4D4D',
   amber:  '#F5A623',
-  cab:    "'Cabinet Grotesk', sans-serif",
+  cab:    "var(--font-sans)",
 };
 
 const CHART_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];

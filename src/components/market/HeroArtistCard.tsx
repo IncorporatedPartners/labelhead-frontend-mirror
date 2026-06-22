@@ -151,7 +151,7 @@ export const HeroArtistCard: React.FC<HeroArtistCardProps> = ({
                 onClick={() => onDraft(artist)}
                 className="cursor-pointer border-none text-[12px] font-[700] uppercase tracking-[0.08em] transition-all duration-150 hover:brightness-110"
                 style={{
-                  fontFamily: "'Cabinet Grotesk', sans-serif",
+                  fontFamily: "var(--font-sans)",
                   background: '#00E5C8',
                   color: '#0B0B0F',
                   borderRadius: 20,
@@ -167,7 +167,7 @@ export const HeroArtistCard: React.FC<HeroArtistCardProps> = ({
               onClick={() => onWatchlist(artist)}
               className="cursor-pointer text-[12px] font-[500] transition-all duration-200 hover:border-[rgba(255,255,255,0.18)]"
               style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 background: 'rgba(255,255,255,0.07)',
                 color: 'rgba(234,234,234,0.45)',
                 border: '1px solid rgba(255,255,255,0.12)',

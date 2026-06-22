@@ -94,7 +94,7 @@ const RosterPointsDisplay: React.FC<RosterPointsDisplayProps> = ({
       </div>
       <div
         className="text-[11px] font-[600] uppercase tracking-[0.08em] text-text-metadata"
-        style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+        style={{ fontFamily: "var(--font-sans)" }}
       >
         {/* FE-03 currency ruling: a projection is a Momentum sum → "Projected Momentum";
             a scored window is server Motion-derived → "pts". */}
@@ -123,7 +123,7 @@ const RosterPointsDisplay: React.FC<RosterPointsDisplayProps> = ({
         </div>
         <div
           className="text-[11px] font-[600] uppercase tracking-[0.08em] text-text-metadata"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+          style={{ fontFamily: "var(--font-sans)" }}
         >
           pts this cycle
         </div>

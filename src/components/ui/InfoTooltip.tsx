@@ -40,7 +40,7 @@ export default function InfoTooltip({ content, position = 'top', maxWidth = 240 
       width: 'max-content',
       zIndex: 1000,
       pointerEvents: 'none',
-      fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif",
+      fontFamily: "var(--font-sans)",
       fontWeight: 400,
       boxShadow: '0 4px 16px rgba(0,0,0,0.6)',
       letterSpacing: '0.005em',
@@ -93,7 +93,7 @@ export default function InfoTooltip({ content, position = 'top', maxWidth = 240 
           fill={visible ? '#00E5FF' : '#555'}
           style={{
             fontSize: '8.5px',
-            fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif",
+            fontFamily: "var(--font-sans)",
             fontWeight: 600,
           }}
         >

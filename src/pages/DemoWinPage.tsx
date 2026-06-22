@@ -70,7 +70,7 @@ export const DemoWinPage: React.FC = () => {
 
   return (
     <div style={{ background: '#0A0A0A', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-      <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 11, color: '#555', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>
+      <div style={{ fontFamily: "var(--font-sans)", fontSize: 11, color: '#555', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>
         Win Modal Demo
       </div>
       {(['window', 'cycle', 'season'] as const).map(type => (
@@ -80,7 +80,7 @@ export const DemoWinPage: React.FC = () => {
           style={{
             background: 'rgba(0,229,255,0.1)', border: '1px solid rgba(0,229,255,0.3)',
             borderRadius: 10, padding: '14px 32px', color: '#00E5FF',
-            fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700,
             cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.06em',
           }}
         >

@@ -202,10 +202,10 @@ export function ScoutReportCard({ artistId, artistName, userId }: ScoutReportCar
           (and whether retry is worth offering) differs. */}
       {!isLoading && error && (
         <div>
-          <p style={{ fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif", fontSize: 12, fontWeight: 600, color: C.tp, margin: '0 0 4px 0', lineHeight: 1.5 }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: 12, fontWeight: 600, color: C.tp, margin: '0 0 4px 0', lineHeight: 1.5 }}>
             Scout Report temporarily unavailable
           </p>
-          <p style={{ fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif", fontSize: 11, color: C.muted, margin: 0, lineHeight: 1.6 }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: 11, color: C.muted, margin: 0, lineHeight: 1.6 }}>
             {error === 'credits'
               ? "We're refreshing this read. Check back shortly."
               : "We're refreshing this read. Try again in a moment."}
@@ -230,7 +230,7 @@ export function ScoutReportCard({ artistId, artistName, userId }: ScoutReportCar
             {/* Headline — the single most important read. Always visible, never buried under
                 tags or a long paragraph. Everything else is one tap away. */}
             <p style={{
-              fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: 12,
               fontWeight: 600,
               color: C.tp,
@@ -310,7 +310,7 @@ export function ScoutReportCard({ artistId, artistName, userId }: ScoutReportCar
 
                 {/* Summary */}
                 <p style={{
-                  fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif",
+                  fontFamily: "var(--font-sans)",
                   fontSize: 11,
                   color: C.muted,
                   margin: 0,
@@ -372,7 +372,7 @@ function ScoutSection({ label, text, color }: { label: string; text: string; col
       <div style={{ fontSize: 8, color, opacity: 0.8, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 3 }}>
         {label}
       </div>
-      <p style={{ fontFamily: "'Cabinet Grotesk', Inter, ui-sans-serif, system-ui, sans-serif", fontSize: 11, color: '#AAAAAA', margin: 0, lineHeight: 1.6 }}>
+      <p style={{ fontFamily: "var(--font-sans)", fontSize: 11, color: '#AAAAAA', margin: 0, lineHeight: 1.6 }}>
         {text}
       </p>
     </div>

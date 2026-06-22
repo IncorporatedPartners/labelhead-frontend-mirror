@@ -115,7 +115,7 @@ export const OwnerAvatarStack: React.FC<OwnerAvatarStackProps> = ({
                         background: '#1A1A1A',
                         border: '1px solid #333',
                         color: '#EAEAEA',
-                        fontFamily: "'Cabinet Grotesk', sans-serif",
+                        fontFamily: "var(--font-sans)",
                       }}
                     >
                       {owner.display_name || `@${owner.handle}`}
@@ -238,7 +238,7 @@ export const OwnerAvatarStack: React.FC<OwnerAvatarStackProps> = ({
                       <div className="flex-1 min-w-0">
                         <div
                           className="truncate text-[13px] font-[600]"
-                          style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+                          style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
                         >
                           {owner.display_name || owner.handle}
                         </div>

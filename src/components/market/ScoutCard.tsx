@@ -91,7 +91,7 @@ export const ScoutCard: React.FC<ScoutCardProps> = ({ artist, onDraft, onClick }
             <Zap className="h-2.5 w-2.5" style={{ color: '#FAC775' }} />
             <span
               className="text-[8px] font-[700] uppercase tracking-[0.06em]"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#FAC775' }}
+              style={{ fontFamily: "var(--font-sans)", color: '#FAC775' }}
             >
               Conflict
             </span>
@@ -104,7 +104,7 @@ export const ScoutCard: React.FC<ScoutCardProps> = ({ artist, onDraft, onClick }
         {/* Artist name — never truncate */}
         <h3
           className="mb-1.5 text-[14px] font-[500] leading-tight"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+          style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
         >
           {artist.name}
         </h3>
@@ -123,14 +123,14 @@ export const ScoutCard: React.FC<ScoutCardProps> = ({ artist, onDraft, onClick }
           {isSigned ? (
             <span
               className="text-[9px] font-[600] uppercase tracking-[0.06em]"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.22)' }}
+              style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.22)' }}
             >
               ✓ Drafted
             </span>
           ) : isInQueue ? (
             <span
               className="text-[9px] font-[600] uppercase tracking-[0.06em]"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#FAC775' }}
+              style={{ fontFamily: "var(--font-sans)", color: '#FAC775' }}
             >
               In Queue
             </span>
@@ -140,7 +140,7 @@ export const ScoutCard: React.FC<ScoutCardProps> = ({ artist, onDraft, onClick }
               onClick={handleSignClick}
               className="rounded px-2.5 py-1 text-[9px] font-[600] uppercase tracking-[0.06em] transition-all duration-200"
               style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 background: isCrowded ? 'transparent' : 'rgba(0,229,200,0.08)',
                 border: `1px solid ${isCrowded ? 'rgba(255,255,255,0.07)' : 'rgba(0,229,200,0.28)'}`,
                 color: isCrowded ? 'rgba(234,234,234,0.22)' : '#00E5C8',

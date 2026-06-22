@@ -40,13 +40,13 @@ export const PendingPrizeBanner: React.FC<PendingPrizeBannerProps> = ({ claim, o
         <Trophy size={18} color="#00E5FF" style={{ flexShrink: 0 }} />
         <div>
           <div style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 14, fontWeight: 700, color: '#F2F0EB',
           }}>
             You won the {label} — ${claim.prize_amount.toLocaleString()}
           </div>
           <div style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 12, color: 'rgba(0,229,255,0.7)', marginTop: 2,
           }}>
             Tap to claim your prize · Payment sent today

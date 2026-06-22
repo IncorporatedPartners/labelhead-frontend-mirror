@@ -15,13 +15,13 @@ export const NotFoundPage: React.FC = () => {
         404
       </div>
       <div style={{
-        fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 24, fontWeight: 700,
+        fontFamily: "var(--font-sans)", fontSize: 24, fontWeight: 700,
         color: '#F2F0EB',
       }}>
         Page not found
       </div>
       <Link to="/home" style={{
-        color: '#00E5FF', fontSize: 13, fontFamily: "'Cabinet Grotesk', sans-serif",
+        color: '#00E5FF', fontSize: 13, fontFamily: "var(--font-sans)",
         textDecoration: 'none',
       }}>
         Return to home

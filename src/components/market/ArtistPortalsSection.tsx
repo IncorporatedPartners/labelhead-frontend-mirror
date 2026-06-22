@@ -60,7 +60,7 @@ const PortalRow: React.FC<{ artist: ArtistSignal; onClick: () => void }> = ({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className="text-[13px] font-[600]"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+            style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
           >
             {artist.name}
           </span>

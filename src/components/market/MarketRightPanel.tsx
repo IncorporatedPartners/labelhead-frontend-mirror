@@ -142,7 +142,7 @@ export const MarketRightPanel: React.FC<MarketRightPanelProps> = ({
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div
                       className="overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-[500]"
-                      style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+                      style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
                     >
                       {artist.name}
                     </div>

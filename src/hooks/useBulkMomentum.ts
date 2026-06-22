@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fetchApi } from '../lib/api';
+import { fetchApi, type MomentumComponents } from '../lib/api';
 
 /**
  * useBulkMomentum — the ONE canonical Momentum source for multi-artist surfaces.
@@ -33,6 +33,13 @@ const BULK_CHUNK_SIZE = 100;
 export interface UseBulkMomentumReturn {
   /** artistId → corrected composite Momentum (1dp). Absent key = honest-empty. */
   momentumById: ReadonlyMap<string, number>;
+  /**
+   * artistId → canonical three-component breakdown { acceleration, culturalGravity,
+   * longevity } (0–15 scale), when the bulk entry carries `momentumComponents`.
+   * Absent key = component not served for that artist (honest-omit; do NOT zero-fill).
+   * A real `0` (or any value) for a present artist is a legitimate value.
+   */
+  componentsById: ReadonlyMap<string, MomentumComponents>;
   loading: boolean;
   error: string | null;
 }
@@ -62,15 +69,52 @@ const idFromEntry = (entry: unknown, fallbackKey?: string): string | null => {
   return fallbackKey ?? null;
 };
 
-/** Tolerant of array / {scores:[]} / {artists:[]} / {id: score|obj} map shapes. */
-export const normalizeBulkResponse = (data: unknown, into: Map<string, number>): void => {
+/**
+ * Pull the canonical three-component breakdown out of one bulk-response entry.
+ * Returns null unless ALL three components are finite numbers — a partial/garbled
+ * breakdown is treated as absent (honest-omit), never zero-filled.
+ */
+const componentsFromEntry = (entry: unknown): MomentumComponents | null => {
+  if (!entry || typeof entry !== 'object') return null;
+  const mc = (entry as Record<string, unknown>).momentumComponents;
+  if (!mc || typeof mc !== 'object') return null;
+  const m = mc as Record<string, unknown>;
+  const a = m.acceleration, c = m.culturalGravity, l = m.longevity;
+  if (
+    typeof a === 'number' && Number.isFinite(a) &&
+    typeof c === 'number' && Number.isFinite(c) &&
+    typeof l === 'number' && Number.isFinite(l)
+  ) {
+    return { acceleration: a, culturalGravity: c, longevity: l };
+  }
+  return null;
+};
+
+/**
+ * Tolerant of array / {scores:[]} / {artists:[]} / {id: score|obj} map shapes.
+ * When `intoComponents` is supplied, also harvests `momentumComponents` from each
+ * entry that carries it (BE commit exposing canonical 0–15 components on bulk).
+ */
+export const normalizeBulkResponse = (
+  data: unknown,
+  into: Map<string, number>,
+  intoComponents?: Map<string, MomentumComponents>,
+): void => {
   if (!data) return;
+
+  const ingestEntry = (id: string, entry: unknown) => {
+    if (!intoComponents) return;
+    const comp = componentsFromEntry(entry);
+    if (comp) intoComponents.set(id, comp);
+  };
 
   const ingestArray = (arr: unknown[]) => {
     for (const entry of arr) {
       const id = idFromEntry(entry);
+      if (!id) continue;
       const score = scoreFromEntry(entry);
-      if (id && score != null) into.set(id, round1(score));
+      if (score != null) into.set(id, round1(score));
+      ingestEntry(id, entry);
     }
   };
 
@@ -84,10 +128,11 @@ export const normalizeBulkResponse = (data: unknown, into: Map<string, number>):
     if (Array.isArray(obj.scores)) { ingestArray(obj.scores); return; }
     if (Array.isArray(obj.artists)) { ingestArray(obj.artists); return; }
     if (Array.isArray(obj.momentum)) { ingestArray(obj.momentum); return; }
-    // Plain id → (number | { composite_score }) map.
+    // Plain id → (number | { composite_score, momentumComponents? }) map.
     for (const [key, value] of Object.entries(obj)) {
       const score = scoreFromEntry(value);
       if (score != null) into.set(key, round1(score));
+      ingestEntry(key, value);
     }
   }
 };
@@ -100,6 +145,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 
 export const useBulkMomentum = (ids: string[]): UseBulkMomentumReturn => {
   const [momentumById, setMomentumById] = useState<ReadonlyMap<string, number>>(new Map());
+  const [componentsById, setComponentsById] = useState<ReadonlyMap<string, MomentumComponents>>(new Map());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -111,6 +157,7 @@ export const useBulkMomentum = (ids: string[]): UseBulkMomentumReturn => {
     const uniqueIds = idsKey ? idsKey.split(',') : [];
     if (uniqueIds.length === 0) {
       setMomentumById(new Map());
+      setComponentsById(new Map());
       setLoading(false);
       setError(null);
       return;
@@ -124,16 +171,18 @@ export const useBulkMomentum = (ids: string[]): UseBulkMomentumReturn => {
     (async () => {
       try {
         const merged = new Map<string, number>();
+        const mergedComponents = new Map<string, MomentumComponents>();
         // One bulk call per chunk, fired in parallel — never per-artist.
         await Promise.all(
           chunk(uniqueIds, BULK_CHUNK_SIZE).map(async (batch) => {
             const qs = encodeURIComponent(batch.join(','));
             const data = await fetchApi<unknown>(`/api/artists/momentum/bulk?ids=${qs}`);
-            normalizeBulkResponse(data, merged);
+            normalizeBulkResponse(data, merged, mergedComponents);
           })
         );
         if (!cancelled && myReq === reqId.current) {
           setMomentumById(merged);
+          setComponentsById(mergedComponents);
         }
       } catch (err) {
         if (!cancelled && myReq === reqId.current) {
@@ -141,6 +190,7 @@ export const useBulkMomentum = (ids: string[]): UseBulkMomentumReturn => {
           setError(err instanceof Error ? err.message : 'Failed to load momentum');
           // Honest-empty on failure — no divergent fallback.
           setMomentumById(new Map());
+          setComponentsById(new Map());
         }
       } finally {
         if (!cancelled && myReq === reqId.current) setLoading(false);
@@ -150,5 +200,5 @@ export const useBulkMomentum = (ids: string[]): UseBulkMomentumReturn => {
     return () => { cancelled = true; };
   }, [idsKey]);
 
-  return { momentumById, loading, error };
+  return { momentumById, componentsById, loading, error };
 };

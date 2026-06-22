@@ -96,7 +96,7 @@ const ChartTip: React.FC<{ active?: boolean; payload?: any[] }> = ({ active, pay
         fontSize:           13,
         fontWeight:         700,
         fontVariantNumeric: 'tabular-nums',
-        fontFamily:         "'Cabinet Grotesk', sans-serif",
+        fontFamily:         "var(--font-sans)",
       }}>
         {value != null ? fmt(value) : '—'}
       </div>
@@ -241,7 +241,7 @@ export const MultiSourceSection: React.FC<Props> = ({ artistId }) => {
                       dataKey="date"
                       tickFormatter={v => fmtDate(v, { month: 'short' })}
                       interval={mlTickInterval}
-                      tick={{ fill: T.tm, fontSize: 9, fontFamily: "'Cabinet Grotesk', sans-serif" }}
+                      tick={{ fill: T.tm, fontSize: 9, fontFamily: "var(--font-sans)" }}
                       axisLine={false}
                       tickLine={false}
                       dy={4}

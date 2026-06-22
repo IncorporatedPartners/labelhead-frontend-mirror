@@ -76,7 +76,7 @@ const XIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
   </svg>
 );
 
-import { deltaToMomentum } from '../utils/momentum';
+import { useBulkMomentum } from '../hooks/useBulkMomentum';
 
 const HERO_CAROUSEL_SLIDE_COUNT = 5;
 const HOME_TIMELINE_HISTORY_POINTS = 5;
@@ -113,30 +113,35 @@ const buildVolatilePoints = (seedKey: string, count: number, anchor: number) => 
   });
 };
 
-const resolveLiveArtistMomentum = (artist: ArtistWithMetrics): number | null => {
-  if (artist.listenersDelta != null && artist.listenersDelta !== 0) return deltaToMomentum(artist.listenersDelta);
-  return null;
+// ── Canonical Momentum source ──
+// Every Momentum value on this page reads the stored, overlay-corrected composite
+// from the bulk endpoint (useBulkMomentum) by artist DB id — the same value the
+// artist detail page shows. Read it inline as `momById.get(id) ?? null`:
+// undefined/null is HONEST-EMPTY (render "—" / drop from ranked sections), never a
+// delta/curated guess. The old four ad-hoc resolvers are gone — single source of truth.
+type MomMap = ReadonlyMap<string, number>;
+
+const curatedArtistToUiArtist = (artist: DirectoryArtist, momById: MomMap): Artist => {
+  const m = momById.get(artist.id) ?? 0;
+  return {
+    id: artist.id,
+    name: artist.name,
+    genre: artist.genre,
+    momentum_score: m,
+    price: Math.round(artist.monthlyListeners / 1000),
+    change: roundScore(m),
+    image: artist.image || '',
+    sparkline_data: artist.sparklineData,
+    ownership_percentage: artist.ownershipPct,
+  };
 };
 
-const curatedArtistToUiArtist = (artist: DirectoryArtist): Artist => ({
-  id: artist.id,
-  name: artist.name,
-  genre: artist.genre,
-  momentum_score: artist.momentum,
-  price: Math.round(artist.monthlyListeners / 1000),
-  change: roundScore(artist.momentum),
-  image: artist.image || '',
-  sparkline_data: artist.sparklineData,
-  ownership_percentage: artist.ownershipPct,
-});
-
 // Helper to transform API artist data to UI format
-const transformApiArtist = (artist: ArtistWithMetrics): Artist => {
+const transformApiArtist = (artist: ArtistWithMetrics, momById: MomMap): Artist => {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   const curatedMatch = DIRECTORY_ARTISTS.find(d => norm(d.name) === norm(artist.name));
-  const momentum = Number.isFinite(artist.momentum)
-    ? roundScore(artist.momentum)
-    : resolveLiveArtistMomentum(artist) ?? curatedMatch?.momentum ?? 0;
+  // Callers filter to scored artists before transform, so ?? 0 never displays.
+  const momentum = momById.get(artist.id) ?? 0;
 
   return {
     id: artist.id,
@@ -155,35 +160,8 @@ const transformApiArtist = (artist: ArtistWithMetrics): Artist => {
 const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const getDirectoryArtistByName = (artistName: string) =>
   DIRECTORY_ARTISTS.find(d => normName(d.name) === normName(artistName));
-const resolveArtistMomentum = (artist: ArtistWithMetrics): number | null => {
-  if (artist.momentum != null && Number.isFinite(artist.momentum)) return roundScore(artist.momentum);
-
-  const liveMomentum = resolveLiveArtistMomentum(artist);
-  if (liveMomentum != null) return liveMomentum;
-
-  const curatedMomentum = getDirectoryArtistByName(artist.name)?.momentum;
-  if (curatedMomentum != null) return curatedMomentum;
-
-  return null;
-};
 const getCuratedMeta = (artist: ArtistWithMetrics) =>
   getDirectoryArtistByName(artist.name);
-const resolveHomePageMomentum = (
-  artistName: string,
-  liveArtistsByName: ReadonlyMap<string, ArtistWithMetrics>,
-  hasLiveArtistMetrics: boolean
-) => {
-  const liveArtist = liveArtistsByName.get(normName(artistName));
-  if (liveArtist) {
-    if (liveArtist.momentum != null && Number.isFinite(liveArtist.momentum)) {
-      return roundScore(liveArtist.momentum);
-    }
-  }
-  const curatedMomentum = getDirectoryArtistByName(artistName)?.momentum;
-  if (curatedMomentum != null) return curatedMomentum;
-  if (!hasLiveArtistMetrics) return 0;
-  return 0;
-};
 
 interface SignalItem {
   id: string;
@@ -209,9 +187,9 @@ interface LosingGroundCandidate {
   acceleration: number;
 }
 
-const generateTrendingSignals = (artists: ArtistWithMetrics[]): SignalItem[] => {
+const generateTrendingSignals = (artists: ArtistWithMetrics[], momById: MomMap): SignalItem[] => {
   return [...artists]
-    .map(a => ({ artist: a, momentum: resolveArtistMomentum(a) }))
+    .map(a => ({ artist: a, momentum: momById.get(a.id) ?? null }))
     .filter((x): x is { artist: ArtistWithMetrics; momentum: number } => x.momentum !== null && x.momentum > 0)
     .sort((a, b) => {
       const momDiff = b.momentum - a.momentum;
@@ -259,11 +237,11 @@ const genrePriority = (artist: ArtistWithMetrics): number => {
   return GENRE_PRIORITY[genre] ?? 0;
 };
 
-const buildLiveTrendingCandidates = (artists: ArtistWithMetrics[]): LiveTrendingCandidate[] => {
+const buildLiveTrendingCandidates = (artists: ArtistWithMetrics[], momById: MomMap): LiveTrendingCandidate[] => {
   return [...artists]
     .map((artist) => ({
       artist,
-      momentum: resolveLiveArtistMomentum(artist),
+      momentum: momById.get(artist.id) ?? null,
       listenersDelta: Number(artist.listenersDelta) || 0,
       listeners: Number(artist.listeners) || 0,
       ownership: Number(artist.ownership) || 0,
@@ -314,21 +292,25 @@ const generateLiveTrendingSignals = (candidates: LiveTrendingCandidate[]): Signa
     });
 };
 
-const buildLosingGroundCandidates = (artists: DirectoryArtist[]): LosingGroundCandidate[] => {
+const buildLosingGroundCandidates = (artists: DirectoryArtist[], momById: MomMap): LosingGroundCandidate[] => {
   const candidates = new Map<string, LosingGroundCandidate>();
 
   for (const artist of artists) {
     const key = normName(artist.name);
     if (candidates.has(key)) continue;
 
+    // Honest-empty: only artists with a stored composite can be flagged.
+    const momentum = momById.get(artist.id);
+    if (momentum == null) continue;
+
     candidates.set(key, {
-      id: artist.dbId || artist.id,
+      id: artist.id,
       artistName: artist.name,
       artistImage: artist.image || undefined,
       genre: artist.genre,
       ownership: artist.ownershipPct ?? 0,
       listeners: artist.monthlyListeners ?? 0,
-      momentum: artist.momentum,
+      momentum,
       acceleration: artist.acceleration ?? 0,
     });
   }
@@ -343,9 +325,9 @@ const buildLosingGroundCandidates = (artists: DirectoryArtist[]): LosingGroundCa
     );
 };
 
-const buildLiveMoverCards = (artists: ArtistWithMetrics[]): Artist[] => {
+const buildLiveMoverCards = (artists: ArtistWithMetrics[], momById: MomMap): Artist[] => {
   return [...artists]
-    .map((artist) => ({ artist, momentum: resolveArtistMomentum(artist) }))
+    .map((artist) => ({ artist, momentum: momById.get(artist.id) ?? null }))
     .filter((candidate): candidate is { artist: ArtistWithMetrics; momentum: number } => candidate.momentum != null)
     .sort((a, b) =>
       b.momentum - a.momentum ||
@@ -354,14 +336,14 @@ const buildLiveMoverCards = (artists: ArtistWithMetrics[]): Artist[] => {
       a.artist.name.localeCompare(b.artist.name)
     )
     .slice(0, 6)
-    .map(({ artist }) => transformApiArtist(artist));
+    .map(({ artist }) => transformApiArtist(artist, momById));
 };
 
-const buildLiveLosingGroundCandidates = (artists: ArtistWithMetrics[]): LosingGroundCandidate[] => {
+const buildLiveLosingGroundCandidates = (artists: ArtistWithMetrics[], momById: MomMap): LosingGroundCandidate[] => {
   return [...artists]
     .map((artist) => {
       const curated = getCuratedMeta(artist);
-      const momentum = resolveArtistMomentum(artist);
+      const momentum = momById.get(artist.id) ?? null;
       return {
         id: artist.id,
         artistName: artist.name,
@@ -550,7 +532,7 @@ const RivalryCard: React.FC<{ rivalry: Rivalry }> = ({ rivalry }) => {
 
       {/* ── Analyst Read + Evidence ── */}
       <div className="px-6 py-4">
-        <p className="text-[12px] leading-[1.6] text-text-metadata" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+        <p className="text-[12px] leading-[1.6] text-text-metadata" style={{ fontFamily: "var(--font-sans)" }}>
           {rivalry.analystRead}
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -635,6 +617,19 @@ export const HomePage: React.FC = () => {
       .filter((entry): entry is { artistId: string; slot: number } => Boolean(entry.artistId));
   }, [roster]);
 
+  // ── Canonical Momentum: one bulk fetch over every id we might display ──
+  // Union of live pool + roster slots + curated directory dbIds, so even the
+  // API-down fallback sections resolve the corrected composite. The hook chunks
+  // and dedupes; absent id = honest-empty (no delta/curated guess).
+  const allArtistIds = useMemo(() => {
+    const ids = new Set<string>();
+    liveArtists.forEach((a) => { if (a.id) ids.add(a.id); });
+    rosterSlotEntries.forEach((e) => { if (e.artistId) ids.add(e.artistId); });
+    DIRECTORY_ARTISTS.forEach((d) => { if (d.id) ids.add(d.id); });
+    return [...ids];
+  }, [liveArtists, rosterSlotEntries]);
+  const { momentumById } = useBulkMomentum(allArtistIds);
+
   const resolvedRosterArtists = useMemo(() => {
     if (rosterArtists.length > 0) return rosterArtists;
 
@@ -716,9 +711,11 @@ export const HomePage: React.FC = () => {
   const projectedWindowScore = useMemo(() => {
     if (resolvedRosterArtists.length === 0) return 0;
     return roundScore(resolvedRosterArtists.reduce((sum, a) => {
-      return sum + resolveHomePageMomentum(a.name, liveArtistsByName, hasLiveArtistMetrics);
+      // Honest-empty: an unscored pick contributes 0 to the projection (no guess).
+      const live = liveArtistsByName.get(normName(a.name));
+      return sum + (live ? momentumById.get(live.id) ?? 0 : 0);
     }, 0));
-  }, [resolvedRosterArtists, liveArtistsByName, hasLiveArtistMetrics]);
+  }, [resolvedRosterArtists, liveArtistsByName, momentumById]);
 
   const currentCycleNumber = useMemo(() => {
     const cycleMatch = weekId?.match(/W(\d+)$/);
@@ -761,33 +758,36 @@ export const HomePage: React.FC = () => {
     };
   }, [rosterWindows, currentWindow?.window_number]);
 
-  const liveTrendingCandidates = useMemo(() => buildLiveTrendingCandidates(liveArtists), [liveArtists]);
+  const liveTrendingCandidates = useMemo(() => buildLiveTrendingCandidates(liveArtists, momentumById), [liveArtists, momentumById]);
 
   // Biggest Movers surfaces the strongest overall momentum names.
   // Trending uses live listener-delta movement separately.
   const movers = useMemo(() => {
     if (liveArtists.length > 0) {
-      return buildLiveMoverCards(liveArtists);
+      return buildLiveMoverCards(liveArtists, momentumById);
     }
 
+    // API-down fallback: rank the directory by CORRECTED Momentum, honest-empty
+    // (only artists with a stored composite appear — no curated momentum guess).
     return [...DIRECTORY_ARTISTS]
+      .filter((d) => momentumById.has(d.id))
       .sort((a, b) =>
-        b.momentum - a.momentum ||
+        (momentumById.get(b.id) ?? 0) - (momentumById.get(a.id) ?? 0) ||
         b.acceleration - a.acceleration ||
         b.monthlyListeners - a.monthlyListeners ||
         a.name.localeCompare(b.name)
       )
       .slice(0, 6)
-      .map(curatedArtistToUiArtist);
-  }, [liveArtists]);
+      .map((d) => curatedArtistToUiArtist(d, momentumById));
+  }, [liveArtists, momentumById]);
 
   // Generate trending signals from live data
   const trendingSignals = useMemo(
     () => {
       const liveSignals = generateLiveTrendingSignals(liveTrendingCandidates);
-      return liveSignals.length > 0 ? liveSignals : generateTrendingSignals(liveArtists);
+      return liveSignals.length > 0 ? liveSignals : generateTrendingSignals(liveArtists, momentumById);
     },
-    [liveTrendingCandidates, liveArtists]
+    [liveTrendingCandidates, liveArtists, momentumById]
   );
 
   const trendingColumns = useMemo(() => {
@@ -800,9 +800,9 @@ export const HomePage: React.FC = () => {
 
   const losingGroundCandidates = useMemo(
     () => liveArtists.length > 0
-      ? buildLiveLosingGroundCandidates(liveArtists)
-      : buildLosingGroundCandidates(DIRECTORY_ARTISTS),
-    [liveArtists]
+      ? buildLiveLosingGroundCandidates(liveArtists, momentumById)
+      : buildLosingGroundCandidates(DIRECTORY_ARTISTS, momentumById),
+    [liveArtists, momentumById]
   );
 
   const losingGroundColumns = useMemo(() => {
@@ -817,7 +817,7 @@ export const HomePage: React.FC = () => {
 
     const heroTrending = liveTrendingCandidates
       .slice(0, TRENDING_SIGNAL_LIMIT)
-      .map(({ artist }) => transformApiArtist(artist));
+      .map(({ artist }) => transformApiArtist(artist, momentumById));
 
     const heroTrendingStars = [...liveTrendingCandidates]
       .filter(({ listeners }) => listeners >= HERO_TRENDING_STAR_MIN_LISTENERS)
@@ -827,7 +827,7 @@ export const HomePage: React.FC = () => {
         b.momentum - a.momentum ||
         a.artist.name.localeCompare(b.artist.name)
       )
-      .map(({ artist }) => transformApiArtist(artist));
+      .map(({ artist }) => transformApiArtist(artist, momentumById));
 
     const heroMovers = movers;
 
@@ -837,8 +837,8 @@ export const HomePage: React.FC = () => {
       .map((artist) => {
         const liveArtist = liveArtistsByName.get(normName(artist.artistName));
         const curatedArtist = getDirectoryArtistByName(artist.artistName);
-        if (liveArtist) return transformApiArtist(liveArtist);
-        return curatedArtist ? curatedArtistToUiArtist(curatedArtist) : null;
+        if (liveArtist) return transformApiArtist(liveArtist, momentumById);
+        return curatedArtist ? curatedArtistToUiArtist(curatedArtist, momentumById) : null;
       })
       .filter((artist): artist is Artist => !!artist);
 
@@ -890,7 +890,7 @@ export const HomePage: React.FC = () => {
     }
 
     return slides.slice(0, HERO_CAROUSEL_SLIDE_COUNT);
-  }, [liveTrendingCandidates, movers, losingGroundCandidates]);
+  }, [liveTrendingCandidates, movers, losingGroundCandidates, momentumById, liveArtistsByName]);
   // Active Rivalries — show only high-signal rivalries (Active Conflict + Competitive Overlap with HIGH/MEDIUM confidence)
   // Filter out Legacy Narrative and LOW confidence from homepage — those belong on the full rivalries page
   const rivalryCards: Rivalry[] = [];
@@ -1156,7 +1156,7 @@ export const HomePage: React.FC = () => {
             {!rosterLoading && signedSlotCount === 0 ? (
               <div className={`rounded-[22px] border border-border-default bg-bg-input p-12 text-center ${getGlowTier1Class(isLight)}`}>
                 <Users className="w-12 h-12 text-text-dim mx-auto mb-4" />
-                <h3 className="text-text-heading font-bold mb-2" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>No artists signed.</h3>
+                <h3 className="text-text-heading font-bold mb-2" style={{ fontFamily: "var(--font-sans)" }}>No artists signed.</h3>
                 <p className="text-text-dim text-sm mb-6" style={{ fontSize: 12, letterSpacing: '0.04em' }}>Sign from the artist pool before lock.</p>
                 <Link to="/market" className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent text-black rounded-lg text-sm font-bold uppercase tracking-wider hover:bg-brand-accent/90 transition-colors active:scale-95">
                   <Plus className="w-4 h-4" />
@@ -1176,9 +1176,11 @@ export const HomePage: React.FC = () => {
                   // Get the best available image - prefer lg for quality
                   const artistImage = artist.image_lg || artist.image_md || artist.image_sm;
                   const genre = artist.genres?.[0] || 'Hip-Hop';
-                  // Look up momentum: live API → curated directory → 0
-                  const momentum = resolveHomePageMomentum(artist.name, liveArtistsByName, hasLiveArtistMetrics);
-                  const momentumColor = momentum >= 0 ? 'var(--color-brand-accent)' : 'var(--color-brand-negative)';
+                  // Canonical Momentum by DB id; honest-empty ("—") when unscored.
+                  const momentum = momentumById.get(artist.id) ?? null;
+                  const momentumColor = momentum == null
+                    ? 'var(--color-text-dim)'
+                    : momentum >= 0 ? 'var(--color-brand-accent)' : 'var(--color-brand-negative)';
                   // Look up ownership from live API data
                   const normalizedName = artist.name.toLowerCase().replace(/[^a-z0-9]/g, '');
                   const liveMatch = liveArtists.find(a => a.name.toLowerCase().replace(/[^a-z0-9]/g, '') === normalizedName);
@@ -1243,7 +1245,7 @@ export const HomePage: React.FC = () => {
                                   className="shrink-0 text-[16px] font-[800] tabular-nums"
                                   style={{ color: momentumColor }}
                                 >
-                                  {momentum.toFixed(1)}
+                                  {momentum == null ? '—' : momentum.toFixed(1)}
                                 </span>
                               </div>
                               <div className="mt-0.5 flex items-center justify-between">
@@ -1499,7 +1501,7 @@ export const HomePage: React.FC = () => {
               </div>
               <p className="mt-3 text-[14px] text-text-metadata">Head-to-head matchups that explain this week's momentum shifts in plain English.</p>
             </div>
-            <Link to="/rivalries" className="text-[11px] font-[600] uppercase tracking-[0.08em] text-brand-accent hover:underline" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+            <Link to="/rivalries" className="text-[11px] font-[600] uppercase tracking-[0.08em] text-brand-accent hover:underline" style={{ fontFamily: "var(--font-sans)" }}>
               View All →
             </Link>
           </div>

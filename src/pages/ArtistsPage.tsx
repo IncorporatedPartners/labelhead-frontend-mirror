@@ -650,7 +650,7 @@ export const ArtistsPage: React.FC = () => {
                 <div key={label} style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: 9, color: '#444',
                     textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{label}</div>
-                  <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 16,
+                  <div style={{ fontFamily: "var(--font-sans)", fontSize: 16,
                     fontWeight: 700, color: color || '#F2F0EB' }}>{value}</div>
                 </div>
               ))}

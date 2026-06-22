@@ -86,7 +86,7 @@ export const StaffHQ: React.FC<StaffHQProps> = ({
             <div className="text-[10px] font-[700] uppercase tracking-[0.12em]" style={{ color: 'rgba(234,234,234,0.35)' }}>
               Coming soon · included in your pass
             </div>
-            <div className="mt-1.5 text-[14px] font-[700] text-text-heading" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+            <div className="mt-1.5 text-[14px] font-[700] text-text-heading" style={{ fontFamily: "var(--font-sans)" }}>
               {comingSoonSpecialist.name}
             </div>
             <p className="mt-1 max-w-[520px] text-[12px] leading-[1.55] text-text-muted">
@@ -146,7 +146,7 @@ export const StaffHQ: React.FC<StaffHQProps> = ({
           style={{ background: 'rgba(255,255,255,0.01)' }}
         >
           <div>
-            <div className="text-[13px] font-[700] text-text-heading" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+            <div className="text-[13px] font-[700] text-text-heading" style={{ fontFamily: "var(--font-sans)" }}>
               {PRESS_ROOM.name}
               <span className="ml-2 text-[10px] font-[600] uppercase tracking-[0.1em] text-text-metadata">
                 Separate product
@@ -345,7 +345,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, loading, error, value, forma
     style={{ background: 'rgba(255,255,255,0.02)' }}
   >
     <div className="text-[9px] font-[700] uppercase tracking-[0.12em] text-text-metadata">{label}</div>
-    <div className="text-[22px] font-[800] tabular-nums text-text-heading" style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+    <div className="text-[22px] font-[800] tabular-nums text-text-heading" style={{ fontFamily: "var(--font-sans)" }}>
       <StatValue
         loading={loading}
         error={error}

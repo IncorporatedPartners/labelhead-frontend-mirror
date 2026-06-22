@@ -80,7 +80,7 @@ const MiniArtistCard: React.FC<{ artist: DirectoryArtist }> = ({ artist }) => {
             className="text-[14px] font-[800] tabular-nums leading-none"
             style={{
               color: momentumColor,
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
               textShadow: `0 0 16px ${momentumColor}25`,
             }}
           >

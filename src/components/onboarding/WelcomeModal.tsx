@@ -82,7 +82,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ userId, onDismiss })
         {/* Headline */}
         <h2
           style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 32,
             fontWeight: 800,
             color: '#F2F0EB',
@@ -97,7 +97,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ userId, onDismiss })
         {/* Body */}
         <p
           style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 15,
             color: '#777',
             lineHeight: 1.65,
@@ -119,7 +119,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ userId, onDismiss })
             color: '#0A0A0A',
             border: 'none',
             borderRadius: 12,
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 15,
             fontWeight: 700,
             cursor: 'pointer',
@@ -139,7 +139,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ userId, onDismiss })
           style={{
             background: 'none',
             border: 'none',
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 13,
             color: '#444',
             cursor: 'pointer',

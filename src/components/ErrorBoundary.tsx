@@ -44,7 +44,7 @@ class ErrorBoundary extends Component<Props, State> {
             Something went wrong
           </div>
           <div style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 20,
             fontWeight: 700,
             color: '#F2F0EB'
@@ -52,7 +52,7 @@ class ErrorBoundary extends Component<Props, State> {
             This page failed to load.
           </div>
           <div style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 14,
             color: '#555',
             maxWidth: 320
@@ -69,7 +69,7 @@ class ErrorBoundary extends Component<Props, State> {
               border: 'none',
               padding: '10px 24px',
               borderRadius: 6,
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
               fontWeight: 700,
               fontSize: 13,
               cursor: 'pointer',
@@ -83,7 +83,7 @@ class ErrorBoundary extends Component<Props, State> {
             style={{
               color: '#00E5FF',
               fontSize: 13,
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
               textDecoration: 'none'
             }}
           >

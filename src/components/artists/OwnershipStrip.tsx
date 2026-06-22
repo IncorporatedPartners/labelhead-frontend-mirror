@@ -59,7 +59,7 @@ const CompactArtistCard: React.FC<{ artist: DirectoryArtist }> = ({ artist }) =>
             className="text-[13px] font-[800] tabular-nums leading-none"
             style={{
               color: momentumColor,
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
               textShadow: `0 0 14px ${momentumColor}20`,
             }}
           >

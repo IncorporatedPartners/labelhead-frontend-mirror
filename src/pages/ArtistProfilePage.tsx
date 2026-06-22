@@ -241,7 +241,7 @@ const Gauge: React.FC<{ value: number; color: string }> = ({ value, color }) => 
           textAnchor="middle"
           fill={color}
           className="font-bold text-[28px] tabular-nums"
-          style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}
+          style={{ fontFamily: 'var(--font-sans)' }}
         >
           {value > 0 ? `${value}%` : '—'}
         </text>
@@ -251,7 +251,7 @@ const Gauge: React.FC<{ value: number; color: string }> = ({ value, color }) => 
           textAnchor="middle"
           fill={C.ts}
           className="font-semibold text-[10px] uppercase tracking-[0.1em]"
-          style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}
+          style={{ fontFamily: 'var(--font-sans)' }}
         >
           OWNERSHIP
         </text>
@@ -1093,13 +1093,13 @@ export const ArtistProfilePage: React.FC = () => {
                             dataKey="week"
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: C.tm, fontSize: 10, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif', fontWeight: 500 }}
+                            tick={{ fill: C.tm, fontSize: 10, fontFamily: 'var(--font-sans)', fontWeight: 500 }}
                           />
                           <YAxis
                             orientation="right"
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: C.tm, fontSize: 10, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif', fontWeight: 500 }}
+                            tick={{ fill: C.tm, fontSize: 10, fontFamily: 'var(--font-sans)', fontWeight: 500 }}
                             domain={['dataMin - 1', 'dataMax + 1']}
                             tickFormatter={(value) => `${value.toFixed(0)}`}
                           />
@@ -1780,7 +1780,7 @@ export const ArtistProfilePage: React.FC = () => {
                 <div key={label} style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: 9, color: '#444',
                     textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{label}</div>
-                  <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 16,
+                  <div style={{ fontFamily: "var(--font-sans)", fontSize: 16,
                     fontWeight: 700, color: color || '#F2F0EB' }}>{value}</div>
                 </div>
               ))}
@@ -1919,7 +1919,7 @@ export const ArtistProfilePage: React.FC = () => {
                 <p style={{ fontSize: 9, fontWeight: 700, color: C.cyan, textTransform: 'uppercase', letterSpacing: '0.16em', margin: '0 0 12px' }}>
                   The Call
                 </p>
-                <p style={{ fontSize: 26, fontWeight: 900, color: '#F2F0EB', lineHeight: 1.1, margin: '0 0 8px', fontFamily: "'Cabinet Grotesk', sans-serif" }}>
+                <p style={{ fontSize: 26, fontWeight: 900, color: '#F2F0EB', lineHeight: 1.1, margin: '0 0 8px', fontFamily: "var(--font-sans)" }}>
                   {stampTarget.artist.name}
                 </p>
                 <p style={{ fontSize: 11, color: '#555', margin: '0 0 20px' }}>

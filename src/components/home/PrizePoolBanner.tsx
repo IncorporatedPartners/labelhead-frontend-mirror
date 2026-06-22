@@ -146,7 +146,7 @@ const PrizePoolBanner: React.FC = () => {
             <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
               <h2
                 className="text-[32px] font-[800] tracking-[-0.03em] text-text-heading leading-tight"
-                style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+                style={{ fontFamily: "var(--font-sans)" }}
               >
                 Sign the artists you believe in.
               </h2>
@@ -210,7 +210,7 @@ const PrizePoolBanner: React.FC = () => {
 
             <div
               className="mt-2 text-[38px] font-[800] tabular-nums leading-none text-text-heading"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+              style={{ fontFamily: "var(--font-sans)" }}
             >
               {dailyPrize ?? 'Win the Daily'}
             </div>
@@ -260,7 +260,7 @@ const PrizePoolBanner: React.FC = () => {
 
             <div
               className="mt-2 text-[38px] font-[800] tabular-nums leading-none text-text-heading"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+              style={{ fontFamily: "var(--font-sans)" }}
             >
               {cyclePrize ?? 'Win the Cycle'}
             </div>
@@ -319,7 +319,7 @@ const PrizePoolBanner: React.FC = () => {
 
             <div
               className="mt-2 text-[38px] font-[800] tabular-nums leading-none text-text-heading"
-              style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+              style={{ fontFamily: "var(--font-sans)" }}
             >
               {seasonPrize ?? 'Win the Season'}
             </div>

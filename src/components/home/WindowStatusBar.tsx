@@ -1,9 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useCurrentWindow, useRosterWindows, invalidateWindowData } from '../../hooks/useWindowScoring';
 import { useRoster } from '../../context/RosterContext';
-import { useArtistsWithMetrics } from '../../hooks/useArtistsWithMetrics';
-import { deltaToMomentum } from '../../utils/momentum';
-import { DIRECTORY_ARTISTS } from '../../data/artistsDirectory';
+import { useBulkMomentum } from '../../hooks/useBulkMomentum';
 import { StatValue } from '../ui/StatValue';
 
 interface CountdownParts {
@@ -32,7 +30,9 @@ const WindowStatusBar: React.FC = () => {
   const { data: rosterWindows, error: rosterWindowsError } = useRosterWindows(roster?.id);
   const [countdown, setCountdown] = useState<CountdownParts | null>(null);
   const prevStatus = useRef<string | undefined>();
-  const { artists: liveArtists } = useArtistsWithMetrics();
+  // Canonical Momentum for the roster's picks (corrected composite by DB id).
+  const rosterIds = useMemo(() => rosterArtists.map((a) => a.id), [rosterArtists]);
+  const { momentumById } = useBulkMomentum(rosterIds);
 
   // Live countdown timer — counts to opens_at for pending windows, closes_at for open
   const countdownTarget = currentWindow?.status === 'pending'
@@ -87,16 +87,12 @@ const WindowStatusBar: React.FC = () => {
   const realWindowPoints = currentWindowScore?.total_points ?? 0;
   const isError = currentWindow.status === 'error';
 
-  // Projected momentum when real score is 0
-  const projectedPts = rosterArtists.reduce((sum, a) => {
-    const nm = a.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const live = liveArtists.find(la => la.name.toLowerCase().replace(/[^a-z0-9]/g, '') === nm);
-    const dir = DIRECTORY_ARTISTS.find(da => da.name.toLowerCase().replace(/[^a-z0-9]/g, '') === nm);
-    const m = live?.listenersDelta && live.listenersDelta > 500
-      ? deltaToMomentum(live.listenersDelta)
-      : dir?.momentum ?? 0;
-    return sum + m;
-  }, 0);
+  // Projected momentum when real score is 0 — sum of each pick's corrected
+  // composite. Honest-empty: an unscored pick contributes 0 (no delta/curated guess).
+  const projectedPts = rosterArtists.reduce(
+    (sum, a) => sum + (momentumById.get(a.id) ?? 0),
+    0,
+  );
 
   const windowPoints = isError
     ? realWindowPoints

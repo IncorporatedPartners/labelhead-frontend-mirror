@@ -47,11 +47,18 @@ export const AuthGateModal: React.FC<AuthGateModalProps> = ({ isOpen, onClose, d
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px 16px',
-        background: 'rgba(5, 5, 5, 0.88)',
+        background: '#0A0A0A',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
       }}
     >
+      <img
+        src="/images/hero-listener.jpg"
+        alt=""
+        aria-hidden="true"
+        style={{ position: 'absolute', inset: 0, left: 'auto', width: 'auto', height: '100%', maxWidth: 'none', objectFit: 'contain', objectPosition: 'right center', opacity: 0.32, pointerEvents: 'none' }}
+      />
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0A0A0A 0%, rgba(10,10,10,0.96) 44%, rgba(10,10,10,0.68) 64%, rgba(10,10,10,0.38) 100%)', pointerEvents: 'none' }} />
       <div
         style={{
           background: 'var(--color-bg-section)',
@@ -61,6 +68,7 @@ export const AuthGateModal: React.FC<AuthGateModalProps> = ({ isOpen, onClose, d
           maxWidth: 420,
           width: '100%',
           position: 'relative',
+          zIndex: 1,
           boxShadow: '0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,255,0.06)',
         }}
       >

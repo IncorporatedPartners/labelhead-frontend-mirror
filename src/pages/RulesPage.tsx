@@ -7,7 +7,7 @@ const SEASON_START = 'May 26, 2026';
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h2 style={{
-    fontFamily: "'Cabinet Grotesk', sans-serif",
+    fontFamily: "var(--font-sans)",
     fontSize: 22, fontWeight: 800, color: '#F2F0EB',
     margin: '48px 0 16px', letterSpacing: '-0.01em',
   }}>
@@ -17,7 +17,7 @@ const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
 const Paragraph: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p style={{
-    fontFamily: "'Cabinet Grotesk', sans-serif",
+    fontFamily: "var(--font-sans)",
     fontSize: 15, color: '#888', lineHeight: 1.75, margin: '0 0 16px',
   }}>
     {children}
@@ -33,7 +33,7 @@ const FAQItem: React.FC<{ q: string; children: React.ReactNode }> = ({ q, childr
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 15, fontWeight: 600, color: '#F2F0EB',
         }}>
           {q}
@@ -44,7 +44,7 @@ const FAQItem: React.FC<{ q: string; children: React.ReactNode }> = ({ q, childr
       </div>
       {open && (
         <div style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 14, color: '#888', lineHeight: 1.7, marginTop: 12,
         }}>
           {children}
@@ -61,13 +61,13 @@ const Rule: React.FC<{ num: number; children: React.ReactNode }> = ({ num, child
       width: 28, height: 28, borderRadius: '50%',
       background: 'rgba(0,229,255,0.1)', border: '1px solid rgba(0,229,255,0.2)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: "'Cabinet Grotesk', sans-serif",
+      fontFamily: "var(--font-sans)",
       fontSize: 12, fontWeight: 700, color: '#00E5FF', marginTop: 2,
     }}>
       {num}
     </div>
     <div style={{
-      fontFamily: "'Cabinet Grotesk', sans-serif",
+      fontFamily: "var(--font-sans)",
       fontSize: 15, color: '#888', lineHeight: 1.7,
     }}>
       {children}
@@ -87,7 +87,7 @@ export const RulesPage: React.FC = () => {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <Link to="/home" style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 13, fontWeight: 600, letterSpacing: '0.04em',
           color: '#888', textDecoration: 'none', textTransform: 'uppercase',
           display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -112,19 +112,19 @@ export const RulesPage: React.FC = () => {
         <div style={{
           fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
           color: '#00E5FF', textTransform: 'uppercase', marginBottom: 16,
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
         }}>
           Official Rules
         </div>
         <h1 style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 44, fontWeight: 900, color: '#F2F0EB',
           margin: '0 0 16px', lineHeight: 1.1, letterSpacing: '-0.02em',
         }}>
           LabelHead Founding Season Official Rules
         </h1>
         <p style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 14, color: '#555', marginBottom: 40,
         }}>
           Effective: {SEASON_START} · Season End: {SEASON_END} · Last updated: May 25, 2026
@@ -133,7 +133,7 @@ export const RulesPage: React.FC = () => {
         <div style={{
           padding: '16px 20px', borderRadius: 12,
           background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.2)',
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 14, fontWeight: 700, color: '#00E5FF', marginBottom: 40,
         }}>
           NO PURCHASE NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING.
@@ -173,7 +173,7 @@ export const RulesPage: React.FC = () => {
           borderRadius: 12, overflow: 'hidden',
           border: '1px solid rgba(255,255,255,0.06)', marginBottom: 24,
         }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "var(--font-sans)", fontSize: 14 }}>
             <thead>
               <tr style={{ background: '#111' }}>
                 {['Tier', 'Duration', 'Reset'].map(h => (
@@ -233,18 +233,18 @@ export const RulesPage: React.FC = () => {
               <div style={{
                 fontSize: 10, fontWeight: 700, letterSpacing: '0.1em',
                 color: c.color, marginBottom: 6, textTransform: 'uppercase',
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
               }}>
                 {c.name}
               </div>
               <div style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 24, fontWeight: 800, color: '#F2F0EB', marginBottom: 8,
               }}>
                 {c.weight}
               </div>
               <div style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 11, color: '#666', lineHeight: 1.4,
               }}>
                 {c.desc}
@@ -293,7 +293,7 @@ export const RulesPage: React.FC = () => {
             <div key={p.method} style={{
               borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '14px 0',
               display: 'flex', gap: 16,
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
             }}>
               <span style={{ color: '#00E5FF', fontWeight: 700, fontSize: 14, minWidth: 120 }}>{p.method}</span>
               <span style={{ color: '#888', fontSize: 14 }}>{p.detail}</span>
@@ -357,7 +357,7 @@ export const RulesPage: React.FC = () => {
         {/* Footer */}
         <div style={{
           marginTop: 60, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.06)',
-          fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 12, color: '#555',
+          fontFamily: "var(--font-sans)", fontSize: 12, color: '#555',
           lineHeight: 1.7,
         }}>
           <p>Questions? Contact <a href="mailto:support@labelhead.gg" style={{ color: '#00E5FF' }}>support@labelhead.gg</a></p>

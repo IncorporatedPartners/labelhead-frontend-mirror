@@ -43,7 +43,7 @@ export const SpotifyEmbed: React.FC<SpotifyEmbedProps> = ({
         >
           <span
             style={{
-              fontFamily: "'Cabinet Grotesk', system-ui, sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: '11px',
               fontVariant: 'small-caps',
               letterSpacing: '0.12em',

@@ -76,9 +76,8 @@ const LH = {
   border: 'rgba(255,255,255,0.06)',
 } as const;
 
-// Match site-wide font: Inter is the only loaded font (Cabinet Grotesk refs
-// elsewhere fall back to this). Use a single constant for consistency.
-const FONT = "'Inter', ui-sans-serif, system-ui, sans-serif";
+// Site-wide brand face flows through the global token (--font-sans → Hanken Grotesk).
+const FONT = "var(--font-sans)";
 const EASING_EXPO = [0.23, 1, 0.32, 1] as const;
 
 // Site-wide heading class constants (mirrors HomePage, ArtistsPage patterns)

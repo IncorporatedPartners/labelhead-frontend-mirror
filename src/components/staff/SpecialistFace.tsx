@@ -96,7 +96,7 @@ export const SpecialistFace: React.FC<SpecialistFaceProps> = ({
         <>
           <div
             className="mt-2 text-[13px] font-[700]"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: nameColor }}
+            style={{ fontFamily: "var(--font-sans)", color: nameColor }}
           >
             {specialist.name}
           </div>
@@ -115,13 +115,13 @@ export const SpecialistFace: React.FC<SpecialistFaceProps> = ({
       )}
 
       {showTeaser && !isComingSoon && (
-        <p className="mt-2 max-w-[220px] text-[12px] leading-[1.5]" style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.55)' }}>
+        <p className="mt-2 max-w-[220px] text-[12px] leading-[1.5]" style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.55)' }}>
           {specialist.teaser}
         </p>
       )}
 
       {showTeaser && isComingSoon && (
-        <p className="mt-2 max-w-[220px] text-[12px] leading-[1.5]" style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: 'rgba(234,234,234,0.3)' }}>
+        <p className="mt-2 max-w-[220px] text-[12px] leading-[1.5]" style={{ fontFamily: "var(--font-sans)", color: 'rgba(234,234,234,0.3)' }}>
           Included in your pass when it launches.
         </p>
       )}

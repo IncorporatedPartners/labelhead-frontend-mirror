@@ -24,7 +24,7 @@ const PendingChangeIndicator: React.FC<PendingChangeIndicatorProps> = ({
         >
           <span
             className="text-[10px] font-[500] uppercase tracking-[0.08em] text-text-metadata"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+            style={{ fontFamily: "var(--font-sans)" }}
           >
             Dropping after this Daily
           </span>
@@ -55,7 +55,7 @@ const PendingChangeIndicator: React.FC<PendingChangeIndicatorProps> = ({
         </div>
         <span
           className="text-[10px] font-[500] uppercase tracking-[0.08em] text-text-metadata"
-          style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+          style={{ fontFamily: "var(--font-sans)" }}
         >
           Signing after this Daily
         </span>

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 
 const overlineStyle: React.CSSProperties = {
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 11,
   fontWeight: 700,
   letterSpacing: '0.14em',
@@ -29,7 +29,7 @@ const overlineStyle: React.CSSProperties = {
 };
 
 const headlineStyle: React.CSSProperties = {
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 32,
   fontWeight: 800,
   color: '#F2F0EB',
@@ -38,7 +38,7 @@ const headlineStyle: React.CSSProperties = {
 };
 
 const bodyStyle: React.CSSProperties = {
-  fontFamily: "'Cabinet Grotesk', sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: 16,
   color: '#888',
   lineHeight: 1.7,
@@ -70,7 +70,7 @@ const FAQItem: React.FC<{ q: string; a: string }> = ({ q, a }) => {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 15,
           fontWeight: 600,
           color: '#F2F0EB',
@@ -83,7 +83,7 @@ const FAQItem: React.FC<{ q: string; a: string }> = ({ q, a }) => {
       </div>
       {open && (
         <div style={{
-          fontFamily: "'Cabinet Grotesk', sans-serif",
+          fontFamily: "var(--font-sans)",
           fontSize: 14,
           color: '#888',
           lineHeight: 1.7,
@@ -119,7 +119,7 @@ export const HowToPlayPage: React.FC = () => {
         <Link
           to={user ? '/home' : '/login'}
           style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 13,
             fontWeight: 600,
             letterSpacing: '0.04em',
@@ -156,7 +156,7 @@ export const HowToPlayPage: React.FC = () => {
             borderRadius: 8,
             padding: '6px 14px',
             color: '#00E5FF',
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 11,
             fontWeight: 700,
             letterSpacing: '0.08em',
@@ -215,7 +215,7 @@ export const HowToPlayPage: React.FC = () => {
                     <s.Icon size={22} strokeWidth={1.8} />
                   </div>
                   <div style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     fontSize: 12,
                     fontWeight: 700,
                     letterSpacing: '0.06em',
@@ -225,7 +225,7 @@ export const HowToPlayPage: React.FC = () => {
                   }}>
                     {s.label}
                   </div>
-                  <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 11, color: '#666', lineHeight: 1.4 }}>
+                  <div style={{ fontFamily: "var(--font-sans)", fontSize: 11, color: '#666', lineHeight: 1.4 }}>
                     {s.desc}
                   </div>
                 </div>
@@ -261,10 +261,10 @@ export const HowToPlayPage: React.FC = () => {
           </p>
           <div style={cardStyle}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <span style={{ fontSize: 24, fontWeight: 800, color: '#00E5FF', fontFamily: "'Cabinet Grotesk', sans-serif" }}>+14.2</span>
-              <span style={{ fontSize: 14, color: '#888', fontFamily: "'Cabinet Grotesk', sans-serif" }}>← This is Momentum</span>
+              <span style={{ fontSize: 24, fontWeight: 800, color: '#00E5FF', fontFamily: "var(--font-sans)" }}>+14.2</span>
+              <span style={{ fontSize: 14, color: '#888', fontFamily: "var(--font-sans)" }}>← This is Momentum</span>
             </div>
-            <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14, color: '#666', lineHeight: 1.7 }}>
+            <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: '#666', lineHeight: 1.7 }}>
               Momentum is the artist's real cultural momentum, built from three factors: <span style={{ color: '#00E5FF' }}>Acceleration</span> (how fast they're growing), <span style={{ color: '#F59E0B' }}>Cultural Gravity</span> (the narrative weight pulling toward them), and <span style={{ color: '#8B5CF6' }}>Longevity</span> (how consistently they hold heat). A high positive number means an artist is on a serious run. Negative means they're cooling off.
             </div>
           </div>
@@ -303,7 +303,7 @@ export const HowToPlayPage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <c.Icon size={18} strokeWidth={1.8} color={c.color} />
                   <span style={{
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     fontSize: 13,
                     fontWeight: 700,
                     letterSpacing: '0.06em',
@@ -314,7 +314,7 @@ export const HowToPlayPage: React.FC = () => {
                   </span>
                 </div>
                 <span style={{
-                  fontFamily: "'Cabinet Grotesk', sans-serif",
+                  fontFamily: "var(--font-sans)",
                   fontSize: 14,
                   fontWeight: 700,
                   color: '#F2F0EB',
@@ -323,7 +323,7 @@ export const HowToPlayPage: React.FC = () => {
                 </span>
               </div>
               <div style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 14,
                 fontWeight: 600,
                 color: '#aaa',
@@ -333,7 +333,7 @@ export const HowToPlayPage: React.FC = () => {
                 "{c.tagline}"
               </div>
               <div style={{
-                fontFamily: "'Cabinet Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: 14,
                 color: '#666',
                 lineHeight: 1.6,
@@ -365,20 +365,20 @@ export const HowToPlayPage: React.FC = () => {
                   <span style={{
                     fontSize: 10, fontWeight: 700, letterSpacing: '0.08em',
                     color: e.color, textTransform: 'uppercase',
-                    fontFamily: "'Cabinet Grotesk', sans-serif",
+                    fontFamily: "var(--font-sans)",
                   }}>
                     {e.type}
                   </span>
                 </div>
                 <div style={{
-                  fontFamily: "'Cabinet Grotesk', sans-serif",
+                  fontFamily: "var(--font-sans)",
                   fontSize: 13, color: '#aaa', lineHeight: 1.5, marginBottom: 8,
                 }}>
                   {e.label}
                 </div>
                 <div style={{
                   fontSize: 10, color: '#555', letterSpacing: '0.06em',
-                  fontFamily: "'Cabinet Grotesk', sans-serif",
+                  fontFamily: "var(--font-sans)",
                 }}>
                   Source: {e.source}
                 </div>
@@ -403,11 +403,11 @@ export const HowToPlayPage: React.FC = () => {
           </p>
 
           <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.06)' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 14 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "var(--font-sans)", fontSize: 14 }}>
               <thead>
                 <tr style={{ background: '#111' }}>
-                  <th style={{ padding: '14px 16px', textAlign: 'left', fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 11, letterSpacing: '0.08em', color: '#555', fontWeight: 700, textTransform: 'uppercase' }}>Tier</th>
-                  <th style={{ padding: '14px 16px', textAlign: 'left', fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 11, letterSpacing: '0.08em', color: '#555', fontWeight: 700, textTransform: 'uppercase' }}>What It Means</th>
+                  <th style={{ padding: '14px 16px', textAlign: 'left', fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: '0.08em', color: '#555', fontWeight: 700, textTransform: 'uppercase' }}>Tier</th>
+                  <th style={{ padding: '14px 16px', textAlign: 'left', fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: '0.08em', color: '#555', fontWeight: 700, textTransform: 'uppercase' }}>What It Means</th>
                 </tr>
               </thead>
               <tbody>
@@ -421,7 +421,7 @@ export const HowToPlayPage: React.FC = () => {
                   <tr key={t.tier} style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
                     <td style={{ padding: '14px 16px' }}>
                       <span style={{
-                        fontFamily: "'Cabinet Grotesk', sans-serif",
+                        fontFamily: "var(--font-sans)",
                         fontSize: 11,
                         fontWeight: 700,
                         letterSpacing: '0.06em',
@@ -455,13 +455,13 @@ export const HowToPlayPage: React.FC = () => {
               { name: 'Marcus Webb', role: 'Analytics', desc: 'Cycle momentum rankings, data-driven market positioning.' },
             ].map((s) => (
               <div key={s.name} style={cardStyle}>
-                <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 16, fontWeight: 700, color: '#F2F0EB', marginBottom: 4 }}>
+                <div style={{ fontFamily: "var(--font-sans)", fontSize: 16, fontWeight: 700, color: '#F2F0EB', marginBottom: 4 }}>
                   {s.name}
                 </div>
-                <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: '#00E5FF', marginBottom: 12, textTransform: 'uppercase' }}>
+                <div style={{ fontFamily: "var(--font-sans)", fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: '#00E5FF', marginBottom: 12, textTransform: 'uppercase' }}>
                   {s.role}
                 </div>
-                <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 13, color: '#666', lineHeight: 1.5 }}>
+                <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: '#666', lineHeight: 1.5 }}>
                   {s.desc}
                 </div>
               </div>
@@ -503,7 +503,7 @@ export const HowToPlayPage: React.FC = () => {
         <section style={{ textAlign: 'center', padding: '40px 0' }}>
           <h2 style={{ ...headlineStyle, marginBottom: 12 }}>Ready to compete?</h2>
           <p style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: 15,
             color: '#888',
             marginBottom: 32,
@@ -520,7 +520,7 @@ export const HowToPlayPage: React.FC = () => {
               color: '#0A0A0A',
               padding: '14px 40px',
               borderRadius: 10,
-              fontFamily: "'Cabinet Grotesk', sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: 14,
               fontWeight: 700,
               textDecoration: 'none',

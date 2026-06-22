@@ -1,71 +1,65 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Clock, TrendingUp, TrendingDown } from 'lucide-react';
+import React, { useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, TrendingUp, TrendingDown } from 'lucide-react';
 import { ArtistImage } from '../components/ArtistImage';
-import { HomeRivalrySection } from '../components/rivalries/HomeRivalrySection';
 import { useArtistsWithMetrics } from '../hooks/useArtistsWithMetrics';
-import { useCurrentWindow } from '../hooks/useWindowScoring';
-import { useLeaderboard } from '../hooks/useLeaderboard';
-import { useMyAnalytics } from '../hooks/useUserScores';
-import { useRoster } from '../context/RosterContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthGate } from '../context/AuthGateContext';
-import type { ArtistWithMetrics } from '../lib/api';
-import { getArtistProfileUrl } from '../utils/artistLinks';
-import { formatCycleLabel } from '../utils/cycleFormat';
 import { useBulkMomentum } from '../hooks/useBulkMomentum';
+import { getArtistProfileUrl } from '../utils/artistLinks';
 import { FOCAL_POINTS } from '../data/focalPoints';
+import type { ArtistWithMetrics } from '../lib/api';
 
 /**
- * HomePageV2 — Concept C "editorial split" homepage.
+ * HomePageV2 — Phase 1: the DSP-clone shelf SKELETON (preview /home-v2).
  *
- * Carries the ArtistProfileV2Page aesthetic (Rich Black, off-white, surgical
- * cyan/amber, Cabinet Grotesk, tabular-nums, editorial confidence) to the front
- * door. Preview route only (/home-v2) — promoted to /home on founder approval.
+ * This is the FOUNDATION pass. We inherit a proven DSP homepage's craft — the
+ * layout grid, spacing rhythm, type-scale contrast, card proportions, and the
+ * long vertical stack of horizontal content shelves — and render it ENTIRELY in
+ * LabelHead tokens (Rich Black + Neue Montreal + cyan/amber) with real artist
+ * content. Apple Music is the craft reference (editorial restraint, spacing
+ * discipline); Tidal is the structure reference (a vertical stack of varied
+ * shelves). It reads like a standings page, not a scoreboard.
  *
- * DATA DISCIPLINE (forensic audit, see handback):
- *  - Every artist image in a cinematic slot is GATED on a detected face
- *    (FOCAL_POINTS membership). The Donda goat / non-portrait pool never
- *    renders in a hero or large card.
- *  - Momentum on EVERY surface reads from the canonical bulk endpoint
- *    (`useBulkMomentum` → GET /api/artists/momentum/bulk), the same stored,
- *    overlay-corrected composite the artist detail page shows. Honest-empty
- *    when the endpoint has no score — never a delta/curated fallback.
- *  - No fabricated A&R prose. The old "Losing Ground" templated strings +
- *    "Jordan Ellis · A&R Intelligence" byline are retired. The cooling section
- *    shows DATA ONLY (momentum, listeners), honest-empty when absent.
- *  - Rivalry Intelligence reuses the real, source-backed HomeRivalrySection.
+ * EXPLICITLY OUT of Phase 1 (the methodical add-back, one element per later pass):
+ * The Call micro-game, the logged-in command center, the coach's nudge, the
+ * waiver wire, roster-at-a-glance, and the dual-trendline chart. The hero slot's
+ * STRUCTURE is reserved so The Call can occupy it later with no re-layout.
+ *
+ * INTEGRITY SPINE (carried forward, non-negotiable):
+ *  - Every displayed Momentum number comes from useBulkMomentum (overlay-corrected,
+ *    the ONE canonical source). Honest-empty "—" when a score is absent — never a
+ *    delta, curated guess, or raw composite_score.
+ *  - Every image is FOCAL_POINTS face-gated (non-portrait images never render).
+ *  - Each shelf excludes artists missing its sort metric (honest-omit; no zero-fill).
+ *  - No fabricated prose — no bylines, no invented analysis. Phase 1 carries none.
+ *  - Motion NEVER gates content visibility: every shelf and card is fully visible
+ *    with animation disabled (entrance keyframes are transform-only; base state is
+ *    opacity 1). prefers-reduced-motion respected.
+ *
+ * BOTH STATES this phase share the SAME public shelf spine — the only difference
+ * is the hero eyebrow + CTA (auth-aware). Roster/rank/nudge are add-backs.
  */
 
-// ─── Design tokens (mirrored from ArtistProfileV2Page) ───────────────────────
+// ─── Design tokens ───────────────────────────────────────────────────────────
+// Rich Black bg, off-white type, cyan = live/positive signal ONLY, amber =
+// heat/caution ONLY. NO third accent (no red/green this phase).
 const V = {
-  bg: '#0A0A0A',
-  elev: '#111111',
-  elev2: '#161616',
-  border: 'rgba(242,240,235,0.07)',
-  borderSub: 'rgba(242,240,235,0.04)',
-  tp: '#F2F0EB',
-  ts: 'rgba(242,240,235,0.50)',
-  tm: 'rgba(242,240,235,0.28)',
-  t0: 'rgba(242,240,235,0.12)',
-  cyan: '#00E5FF',
-  green: '#00C48C',
-  red: '#FF4D4D',
-  amber: '#F5A623',
-  cab: "'Cabinet Grotesk', sans-serif",
+  bg: '#0A0A0A', elev: '#111111', elev2: '#161616',
+  border: 'rgba(242,240,235,0.08)', borderSub: 'rgba(242,240,235,0.05)',
+  tp: '#F2F0EB', ts: 'rgba(242,240,235,0.56)', tm: 'rgba(242,240,235,0.34)', t0: 'rgba(242,240,235,0.16)',
+  cyan: '#00E5FF', amber: '#F5A623',
+  // Display face = the GLOBAL font token (no hardcoded face). It resolves to
+  // Neue Montreal in src/index.css and tracks future swaps automatically.
+  cab: 'var(--font-sans)',
 };
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-const slugify = (name: string) =>
-  name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-/** Gate: only artists with a detected face get a cinematic image slot. */
+// ─── Helpers (carried forward from the integrity spine) ──────────────────────
+const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const hasCleanImage = (name: string) => Boolean(FOCAL_POINTS[slugify(name)]);
 const focalFor = (name: string) => FOCAL_POINTS[slugify(name)] ?? 'center 30%';
-
-/** Format a Momentum value honest-empty: "—" when the canonical endpoint has none. */
-const fmtMomentum = (m: number | undefined): string => (m == null ? '—' : m.toFixed(1));
-
+const fmtMomentum = (m: number | undefined | null): string => (m == null ? '—' : m.toFixed(1));
+const fmtSigned = (n: number): string => `${n >= 0 ? '' : '−'}${Math.abs(n).toFixed(1)}`;
 const fmtListeners = (n: number | null | undefined): string => {
   if (!n || n <= 0) return '—';
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -73,401 +67,368 @@ const fmtListeners = (n: number | null | undefined): string => {
   return `${n}`;
 };
 
-// ─── Live countdown to a window close ────────────────────────────────────────
-function useCountdown(targetIso: string | undefined): { label: string; live: boolean } {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!targetIso) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [targetIso]);
-
-  if (!targetIso) return { label: '—', live: false };
-  const target = new Date(targetIso).getTime();
-  if (!Number.isFinite(target)) return { label: '—', live: false };
-  const diff = target - now;
-  if (diff <= 0) return { label: 'Closing', live: false };
-
-  const h = Math.floor(diff / 3_600_000);
-  const m = Math.floor((diff % 3_600_000) / 60_000);
-  const s = Math.floor((diff % 60_000) / 1_000);
-  const pad = (x: number) => String(x).padStart(2, '0');
-  return { label: `${pad(h)}:${pad(m)}:${pad(s)}`, live: true };
-}
-
 // ─── Shared atoms ────────────────────────────────────────────────────────────
-const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: V.ts }}>
-    {children}
-  </div>
+const SectionLabel: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = V.ts }) => (
+  <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color }}>{children}</div>
 );
-
-const card: React.CSSProperties = {
-  background: V.elev,
-  border: `1px solid ${V.border}`,
-  borderRadius: 20,
+const LiveDot: React.FC = () => <span className="lh-live" style={{ width: 7, height: 7, borderRadius: 99, background: V.cyan, display: 'inline-block' }} />;
+const H2: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <h2 style={{ fontFamily: V.cab, fontSize: 'clamp(22px,2.4vw,28px)', fontWeight: 700, letterSpacing: '-0.02em', color: V.tp, margin: 0 }}>{children}</h2>
+);
+const primaryBtn: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', gap: 10, background: V.cyan, color: '#06181B',
+  fontFamily: V.cab, fontSize: 15, fontWeight: 800, letterSpacing: '0.01em', border: 'none',
+  borderRadius: 12, padding: '14px 26px', cursor: 'pointer', textDecoration: 'none',
 };
 
-// ─── Hero: editorial split ───────────────────────────────────────────────────
-const EditorialHero: React.FC<{
-  featured: ArtistWithMetrics | null;
-  featuredMomentum: number | undefined;
-  countdown: { label: string; live: boolean };
-  windowNumber: number | null;
-  topMover: { name: string; momentum: number } | null;
-  leaders: { rank: number; name: string; points: number }[];
-  onPrimary: () => void;
-}> = ({ featured, featuredMomentum, countdown, windowNumber, topMover, leaders, onPrimary }) => {
-  const focal = featured ? focalFor(featured.name) : 'center 30%';
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.55fr) minmax(0,1fr)', gap: 1, background: V.border, borderRadius: 24, overflow: 'hidden', border: `1px solid ${V.border}` }} className="lh2-hero">
-      {/* ── Emotional hook ── */}
-      <div style={{ position: 'relative', minHeight: 'clamp(420px, 46vw, 560px)', background: V.bg, overflow: 'hidden' }}>
-        {featured ? (
-          <ArtistImage
-            artistName={featured.name}
-            fallbackImage={featured.imageUrl ?? undefined}
-            size="lg"
-            alt={featured.name}
-            fetchPriority="high"
-            loading="eager"
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: focal }}
-          />
-        ) : null}
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(105deg, rgba(10,10,10,0.86) 0%, rgba(10,10,10,0.55) 38%, rgba(10,10,10,0.25) 70%, rgba(10,10,10,0.55) 100%)' }} />
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 'clamp(24px,3.5vw,44px)' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }}>
-            <span style={{ width: 7, height: 7, borderRadius: 99, background: V.cyan, boxShadow: `0 0 10px ${V.cyan}` }} />
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: V.ts }}>
-              Founding Season · Live
-            </span>
-          </div>
-
-          <div style={{ maxWidth: 560 }}>
-            {featured && (
-              <Link
-                to={getArtistProfileUrl(featured.name)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 14, fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', color: V.tp, background: 'rgba(10,10,10,0.45)', backdropFilter: 'blur(8px)', border: `1px solid ${V.border}`, borderRadius: 99, padding: '5px 12px' }}
-              >
-                Featured mover · {featured.name}
-                <span style={{ color: V.cyan, fontVariantNumeric: 'tabular-nums', fontWeight: 800 }}>{fmtMomentum(featuredMomentum)}</span>
-              </Link>
-            )}
-            <h1 style={{ fontFamily: V.cab, fontSize: 'clamp(40px, 5.6vw, 76px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 0.98, color: V.tp, margin: 0 }}>
-              Sign the artists<br />before the world<br />catches up.
+// ═══════════════════════════════════════════════════════════════════════════
+//  FEATURED BAND (hero slot) — the current top mover, editorial-banner craft.
+//  STRUCTURE RESERVED: The Call (logged-out) will occupy this footprint later
+//  with no re-layout. Phase 1 fills it with the highest-Acceleration artist.
+// ═══════════════════════════════════════════════════════════════════════════
+const FeaturedBand: React.FC<{
+  pick: { a: ArtistWithMetrics; accel: number | null } | null;
+  momentum: number | undefined;
+  eyebrow: React.ReactNode;
+  cta: { label: string; onClick?: () => void; to?: string };
+}> = ({ pick, momentum, eyebrow, cta }) => (
+  <section className="lh-hero" style={{ position: 'relative', width: '100%', minHeight: 'clamp(380px, 46vw, 560px)', overflow: 'hidden', background: V.bg }}>
+    <div className="lh-hero-img" style={{ position: 'absolute', top: 0, right: 0, width: 'auto', height: '100%', aspectRatio: '11000 / 3413' }}>
+      <img
+        src="/images/hero-listener.jpg"
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        loading="eager"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', maxWidth: 'none', objectFit: 'contain', objectPosition: 'right center' }}
+      />
+      {/* Cyan is a live-signal reflection, localized to the headphones. */}
+      <div className="lh-headphone-glow" aria-hidden="true" />
+    </div>
+    {/* Left charcoal blends the studio gray into Rich Black and protects copy. */}
+    <div className="lh-hero-scrim" aria-hidden="true" />
+    <div style={{ position: 'relative', maxWidth: 1320, margin: '0 auto', height: '100%', minHeight: 'inherit', padding: 'clamp(24px,3vw,48px) clamp(16px,4vw,40px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }}>
+        <LiveDot />{eyebrow}
+      </div>
+      <div>
+        {pick ? (
+          <>
+            <div style={{ marginBottom: 14 }}>
+              <SectionLabel color={V.cyan}>{pick.accel != null ? 'Featured · Top mover this Daily' : 'Featured · Top of the pool'}</SectionLabel>
+            </div>
+            <h1 style={{ fontFamily: V.cab, fontSize: 'clamp(40px,6.4vw,88px)', fontWeight: 800, letterSpacing: '-0.03em', color: V.tp, lineHeight: 0.96, margin: 0, maxWidth: 980 }}>
+              {pick.a.name}
             </h1>
-            <p style={{ marginTop: 18, fontSize: 15, lineHeight: 1.55, color: V.ts, maxWidth: 440 }}>
-              Build your label. Five picks a Cycle. Every call recorded, every pick public,
-              every win earned — on real cultural momentum.
-            </p>
-            <button
-              onClick={onPrimary}
-              className="active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
-              style={{ marginTop: 24, display: 'inline-flex', alignItems: 'center', gap: 10, background: V.cyan, color: '#06181B', fontFamily: V.cab, fontSize: 15, fontWeight: 800, letterSpacing: '0.01em', border: 'none', borderRadius: 12, padding: '14px 26px', cursor: 'pointer', boxShadow: `0 8px 30px ${V.cyan}33`, transition: 'transform 200ms cubic-bezier(0.23,1,0.32,1), box-shadow 200ms ease' }}
-            >
-              Enter the Daily
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Proof it's live ── */}
-      <div style={{ background: V.elev, padding: 'clamp(20px,2.2vw,28px)', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        {/* The Daily countdown */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <SectionLabel>The Daily</SectionLabel>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: countdown.live ? V.cyan : V.tm }}>
-              <Clock size={11} /> {countdown.live ? 'Open' : 'Awaiting'}
-            </span>
-          </div>
-          <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <span style={{ fontFamily: V.cab, fontSize: 'clamp(34px,4vw,46px)', fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.tp, lineHeight: 1 }}>
-              {countdown.label}
-            </span>
-          </div>
-          <div style={{ marginTop: 4, fontSize: 11, color: V.tm }}>
-            {countdown.live
-              ? `Closes — Window ${windowNumber ?? '—'} of the Cycle`
-              : 'The next Daily opens soon.'}
-          </div>
-        </div>
-
-        <div style={{ height: 1, background: V.border }} />
-
-        {/* #1 mover */}
-        <div>
-          <SectionLabel>#1 Mover</SectionLabel>
-          {topMover ? (
-            <Link to={getArtistProfileUrl(topMover.name)} style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <span style={{ fontFamily: V.cab, fontSize: 18, fontWeight: 700, color: V.tp }}>{topMover.name}</span>
-              <span style={{ fontSize: 18, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.cyan }}>{topMover.momentum.toFixed(1)}</span>
-            </Link>
-          ) : (
-            <div style={{ marginTop: 8, fontSize: 12, color: V.tm }}>Momentum signals loading…</div>
-          )}
-        </div>
-
-        <div style={{ height: 1, background: V.border }} />
-
-        {/* Leaderboard top 3 */}
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <SectionLabel>Standings</SectionLabel>
-            <Link to="/standings" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: V.cyan }}>Full →</Link>
-          </div>
-          <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {leaders.length > 0 ? leaders.map((l) => (
-              <div key={l.rank} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: `1px solid ${V.borderSub}` }}>
-                <span style={{ width: 18, fontSize: 12, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: l.rank === 1 ? V.amber : V.tm }}>{l.rank}</span>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: V.tp, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</span>
-                <span style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: V.ts }}>{l.points.toFixed(1)}</span>
+            <div style={{ marginTop: 22, display: 'flex', alignItems: 'flex-end', gap: 'clamp(20px,3vw,40px)', flexWrap: 'wrap' }}>
+              <div>
+                <SectionLabel>Momentum</SectionLabel>
+                <div style={{ fontFamily: V.cab, fontSize: 'clamp(34px,4.4vw,56px)', fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.tp, lineHeight: 1 }}>
+                  {fmtMomentum(momentum)}
+                </div>
               </div>
-            )) : (
-              <div style={{ fontSize: 12, color: V.tm, padding: '8px 0' }}>Standings open when the first Daily settles.</div>
+              {/* Honest-omit: the Acceleration stat renders ONLY when a real value
+                  exists. The live /api/artists-with-metrics endpoint currently omits
+                  momentumComponents, so this is absent until that data is wired. */}
+              {pick.accel != null && (
+                <div>
+                  <SectionLabel>Acceleration</SectionLabel>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 2 }}>
+                    <TrendingUp size={20} color={V.cyan} />
+                    <span style={{ fontFamily: V.cab, fontSize: 'clamp(30px,4vw,48px)', fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.cyan, lineHeight: 1 }}>
+                      {fmtSigned(pick.accel)}
+                    </span>
+                  </div>
+                </div>
+              )}
+              {cta.to ? (
+                <Link to={cta.to} className="lh-hero-cta active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent" style={{ ...primaryBtn, marginBottom: 2 }}>
+                  {cta.label} <ArrowRight size={18} />
+                </Link>
+              ) : (
+                <button onClick={cta.onClick} className="lh-hero-cta active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent" style={{ ...primaryBtn, marginBottom: 2 }}>
+                  {cta.label} <ArrowRight size={18} />
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          // Honest-empty: no clean-image artist carries Acceleration yet. No
+          // fabricated data — just the brand line and the way in.
+          <>
+            <h1 style={{ fontFamily: V.cab, fontSize: 'clamp(36px,5.2vw,68px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.0, color: V.tp, margin: 0, maxWidth: 820 }}>
+              Sign the artists<br />before the world catches up.
+            </h1>
+            {cta.to ? (
+              <Link to={cta.to} className="lh-hero-cta" style={{ ...primaryBtn, marginTop: 24 }}>{cta.label} <ArrowRight size={18} /></Link>
+            ) : (
+              <button onClick={cta.onClick} className="lh-hero-cta" style={{ ...primaryBtn, marginTop: 24 }}>{cta.label} <ArrowRight size={18} /></button>
             )}
-          </div>
-        </div>
+          </>
+        )}
       </div>
     </div>
-  );
-};
-
-// ─── Three-tier competition cards ────────────────────────────────────────────
-const TIERS = [
-  { key: 'daily', title: 'The Daily', window: '24 hours', blurb: 'A fresh scoring window every day. Your five picks earn Motion on the day’s momentum.' },
-  { key: 'cycle', title: 'The Cycle', window: 'The unit', blurb: 'Dailies stack into a Cycle. Consistent calls compound — the standings are a season-long table.' },
-  { key: 'season', title: 'Founding Season', window: 'The arc', blurb: 'The full run. Build the label that reads the culture earliest and holds the line.' },
-] as const;
-
-const TierCards: React.FC<{ countdown: { label: string; live: boolean }; cycleLabel: string }> = ({ countdown, cycleLabel }) => (
-  <section style={{ marginTop: 56 }}>
-    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 18 }}>
-      <h2 style={{ fontFamily: V.cab, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: V.tp, margin: 0 }}>Win the day. Win the Cycle. Win the Season.</h2>
-    </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
-      {TIERS.map((t) => (
-        <div key={t.key} style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <SectionLabel>{t.window}</SectionLabel>
-            {t.key === 'daily' && (
-              <span style={{ fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: countdown.live ? V.cyan : V.tm }}>
-                {countdown.live ? countdown.label : '—'}
-              </span>
-            )}
-            {t.key === 'cycle' && (
-              <span style={{ fontSize: 11, fontWeight: 700, color: V.tm }}>{cycleLabel}</span>
-            )}
-          </div>
-          <div style={{ fontFamily: V.cab, fontSize: 22, fontWeight: 700, color: V.tp }}>{t.title}</div>
-          <p style={{ fontSize: 13, lineHeight: 1.55, color: V.ts, margin: 0 }}>{t.blurb}</p>
-        </div>
-      ))}
-    </div>
-    <p style={{ marginTop: 16, fontSize: 12, letterSpacing: '0.04em', color: V.tm }}>
-      Every call is recorded. Every pick is public. Every win is earned.
-    </p>
   </section>
 );
 
-// ─── Cinematic mover card (image-gated) ──────────────────────────────────────
-const MoverCard: React.FC<{ a: ArtistWithMetrics; momentum: number | undefined }> = ({ a, momentum }) => {
-  const positive = momentum == null || momentum >= 0;
+// ═══════════════════════════════════════════════════════════════════════════
+//  SHELF — a horizontal, snap-scrolling row of artist cards (DSP shelf pattern).
+// ═══════════════════════════════════════════════════════════════════════════
+type Tone = 'pos' | 'caution' | 'muted';
+const toneColor = (t: Tone) => (t === 'pos' ? V.cyan : t === 'caution' ? V.amber : V.tm);
+
+interface ShelfItem {
+  a: ArtistWithMetrics;
+  momentum: number | undefined;
+  secondary: { label: string; value: string; tone: Tone; icon?: 'up' | 'down' };
+  rank?: number;
+}
+
+const ShelfCard: React.FC<{ item: ShelfItem; index: number }> = ({ item, index }) => {
+  const { a, momentum, secondary, rank } = item;
+  const Icon = secondary.icon === 'down' ? TrendingDown : secondary.icon === 'up' ? TrendingUp : null;
   return (
-    <Link to={getArtistProfileUrl(a.name)} className="group" style={{ ...card, overflow: 'hidden', display: 'block' }}>
-      <div style={{ position: 'relative', height: 150, overflow: 'hidden' }}>
+    <Link
+      to={getArtistProfileUrl(a.name)}
+      className="group lh-card lh-fade active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+      style={{ animationDelay: `${Math.min(index * 0.04, 0.32)}s`, flex: '0 0 auto', width: 'clamp(168px, 22vw, 200px)', scrollSnapAlign: 'start', textDecoration: 'none' }}
+    >
+      <div style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', borderRadius: 14, overflow: 'hidden', background: V.elev, border: `1px solid ${V.border}` }}>
         <ArtistImage
-          artistName={a.name}
-          fallbackImage={a.imageUrl ?? undefined}
-          size="lg"
-          alt={a.name}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          style={{ objectPosition: focalFor(a.name) }}
+          artistName={a.name} fallbackImage={a.imageUrl ?? undefined} size="md" alt={a.name}
+          className="h-full w-full object-cover lh-card-img" style={{ objectPosition: focalFor(a.name) }}
         />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,10,10,0) 30%, rgba(10,10,10,0.85) 100%)' }} />
+        {rank != null && (
+          <div style={{ position: 'absolute', top: 10, left: 10, minWidth: 24, height: 24, padding: '0 7px', borderRadius: 99, background: 'rgba(10,10,10,0.62)', backdropFilter: 'blur(8px)', border: `1px solid ${V.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.tp }}>
+            {rank}
+          </div>
+        )}
       </div>
-      <div style={{ padding: '14px 18px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ fontFamily: V.cab, fontSize: 17, fontWeight: 700, color: V.tp }}>{a.name}</div>
-          <div style={{ fontSize: 17, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: momentum == null ? V.tm : positive ? V.cyan : V.red }}>{fmtMomentum(momentum)}</div>
-        </div>
-        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11, color: V.tm }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Momentum {momentum == null ? null : positive ? <TrendingUp size={13} color={V.cyan} /> : <TrendingDown size={13} color={V.red} />}
-          </span>
-          <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtListeners(a.listeners)} listeners</span>
-        </div>
+      {/* Name NEVER truncates — it wraps; a 2-line min-height keeps captions aligned. */}
+      <div style={{ marginTop: 12, fontFamily: V.cab, fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', color: V.tp, lineHeight: 1.2, minHeight: 36 }}>
+        {a.name}
+      </div>
+      <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 12.5 }}>
+        <span style={{ color: V.ts }}>
+          Momentum <span style={{ color: V.tp, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmtMomentum(momentum)}</span>
+        </span>
+        <span aria-hidden style={{ color: V.t0 }}>·</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: toneColor(secondary.tone), fontWeight: secondary.tone === 'muted' ? 500 : 700, fontVariantNumeric: 'tabular-nums' }}>
+          {Icon && <Icon size={12} />}
+          {secondary.value}
+        </span>
       </div>
     </Link>
   );
 };
 
-// ─── Main ────────────────────────────────────────────────────────────────────
+const Shelf: React.FC<{
+  title: string; subtitle: string; items: ShelfItem[]; loading: boolean; viewAllTo?: string;
+}> = ({ title, subtitle, items, loading, viewAllTo }) => (
+  <section style={{ marginTop: 'clamp(40px,5vw,68px)' }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 clamp(16px,4vw,40px)' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 18 }}>
+        <div>
+          <H2>{title}</H2>
+          <p style={{ marginTop: 6, fontSize: 13.5, color: V.ts, maxWidth: 560 }}>{subtitle}</p>
+        </div>
+        {viewAllTo && items.length > 0 && (
+          <Link to={viewAllTo} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: V.ts, whiteSpace: 'nowrap', textDecoration: 'none' }}>
+            View all <ArrowUpRight size={14} />
+          </Link>
+        )}
+      </div>
+    </div>
+    {items.length > 0 ? (
+      <div
+        className="lh-shelf"
+        style={{ display: 'flex', gap: 16, overflowX: 'auto', scrollSnapType: 'x proximity', padding: '4px clamp(16px,4vw,40px) 8px', WebkitOverflowScrolling: 'touch' }}
+      >
+        {/* A leading/trailing spacer keeps the row centered to the 1320 container. */}
+        <div style={{ flex: '0 0 0', width: 'max(0px, calc((100% - 1320px) / 2))' }} aria-hidden />
+        {items.map((item, i) => <ShelfCard key={item.a.id} item={item} index={i} />)}
+        <div style={{ flex: '0 0 1px', width: 1 }} aria-hidden />
+      </div>
+    ) : (
+      <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 clamp(16px,4vw,40px)' }}>
+        <div style={{ background: V.elev, border: `1px solid ${V.border}`, borderRadius: 16, padding: 48, textAlign: 'center', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: V.tm }}>
+          {loading ? 'Loading momentum…' : 'Nothing qualifies for this shelf yet.'}
+        </div>
+      </div>
+    )}
+  </section>
+);
+
+// ─── Entrance CSS — transform-only; base state is VISIBLE (opacity 1). If an
+// animation never runs (reduced-motion, unsupported), content still shows.
+// Visibility is NEVER gated on motion. ───────────────────────────────────────
+const GLOBAL_CSS = `
+@keyframes lhFadeUp { from { transform: translateY(16px); } to { transform: none; } }
+@keyframes lhPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.82); } }
+.lh-fade { animation: lhFadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+.lh-live { animation: lhPulse 2s ease-in-out infinite; box-shadow: 0 0 10px ${V.cyan}; }
+.lh-hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, #0A0A0A 0%, rgba(10,10,10,0.99) 32%, rgba(10,10,10,0.80) 46%, rgba(10,10,10,0.16) 59%, transparent 68%), linear-gradient(180deg, rgba(10,10,10,0.16) 0%, transparent 52%, rgba(10,10,10,0.72) 100%); }
+.lh-headphone-glow { position: absolute; z-index: 1; top: 9%; right: 23.5%; width: 12%; aspect-ratio: 1; border-radius: 999px; background: radial-gradient(circle, rgba(0,229,255,0.20) 0%, rgba(0,229,255,0.07) 30%, transparent 70%); filter: blur(22px); mix-blend-mode: screen; pointer-events: none; }
+.lh-card-img { transition: transform 600ms cubic-bezier(0.16,1,0.3,1); will-change: transform; }
+.lh-card:hover .lh-card-img { transform: scale(1.04); }
+.lh-shelf { scrollbar-width: none; }
+.lh-shelf::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .lh-hero-cta { flex-basis: 100%; justify-content: center; max-width: calc(100vw - 32px); margin-top: 8px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-fade, .lh-live, .lh-card-img { animation: none !important; transition: none !important; }
+}
+`;
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Main — the auth fork (Phase 1: shared shelf spine; eyebrow + CTA differ).
+// ═══════════════════════════════════════════════════════════════════════════
 export const HomePageV2: React.FC = () => {
-  const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { openAuthGate } = useAuthGate();
-  const { artists: liveArtists } = useArtistsWithMetrics();
-  const { data: currentWindow } = useCurrentWindow();
-  const { leaderboard } = useLeaderboard();
-  const { weekId } = useRoster();
+  const { artists: liveArtists, loading: artistsLoading } = useArtistsWithMetrics();
 
-  const countdown = useCountdown(currentWindow?.closes_at);
-  const cycleLabel = formatCycleLabel(weekId);
+  useEffect(() => { document.title = 'LabelHead — Founding Season'; }, []);
 
-  // ── Canonical Momentum: ONE source for every surface ──
-  // Read the stored, overlay-corrected composite from the bulk endpoint for all
-  // live-pool ids in a single (chunked) fetch. mom(id) → number | undefined;
-  // undefined is honest-empty (no stored score) — never a delta/curated guess.
-  const ids = useMemo(() => liveArtists.map((a) => a.id), [liveArtists]);
-  const { momentumById, loading: momentumLoading } = useBulkMomentum(ids);
+  // ── Canonical Momentum: ONE bulk fetch over the live pool. Every Momentum
+  //    number on this page resolves through momentumById (honest-empty when absent).
+  const ids = useMemo(() => [...new Set(liveArtists.map((a) => a.id))], [liveArtists]);
+  const { momentumById, componentsById, loading: momentumLoading } = useBulkMomentum(ids);
   const mom = (id: string): number | undefined => momentumById.get(id);
+  // Canonical acceleration (0–15) from the SAME overlay-corrected bulk source.
+  // Absent = honest-omit (artist not served components); a real 0 is legitimate.
+  const accelOf = (id: string): number | undefined => componentsById.get(id)?.acceleration;
+  const loading = artistsLoading || momentumLoading;
 
-  // Ranked movers — by corrected Momentum. Artists with no stored score are
-  // honest-empty and simply aren't "movers" (nothing to rank or show).
-  const rankedMovers = useMemo(() => {
-    return liveArtists
-      .map((a) => ({ a, m: momentumById.get(a.id) }))
+  // Image gate: only artists with a clean FOCAL_POINTS portrait are eligible to
+  // render (non-portrait images never show).
+  const cleanArtists = useMemo(() => liveArtists.filter((a) => hasCleanImage(a.name)), [liveArtists]);
+
+  // Hero = highest-Acceleration clean artist (the "top mover"), via the corrected
+  // bulk components. Honest fallback to highest Momentum (accel honest-omitted),
+  // then null → static brand band.
+  const heroPick = useMemo(() => {
+    const byAccel = cleanArtists
+      .map((a) => ({ a, accel: accelOf(a.id) }))
+      .filter((x): x is { a: ArtistWithMetrics; accel: number } => x.accel != null)
+      .sort((x, y) => y.accel - x.accel)[0];
+    if (byAccel) return byAccel;
+    const byMom = cleanArtists
+      .map((a) => ({ a, m: mom(a.id) }))
       .filter((x): x is { a: ArtistWithMetrics; m: number } => x.m != null && x.m > 0)
-      .sort((x, y) => y.m - x.m || (y.a.listenersDelta || 0) - (x.a.listenersDelta || 0))
-      .map((x) => x.a);
-  }, [liveArtists, momentumById]);
+      .sort((x, y) => y.m - x.m)[0];
+    return byMom ? { a: byMom.a, accel: accelOf(byMom.a.id) ?? null } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleanArtists, momentumById, componentsById]);
 
-  const cleanMovers = useMemo(() => rankedMovers.filter((a) => hasCleanImage(a.name)), [rankedMovers]);
+  const heroId = heroPick?.a.id;
+  const SHELF_CAP = 16;
 
-  const featured = cleanMovers[0] ?? null;
-  const topMover = rankedMovers[0]
-    ? { name: rankedMovers[0].name, momentum: momentumById.get(rankedMovers[0].id) ?? 0 }
-    : null;
+  // Shelf 1 — MOVERS: sorted by highest canonical Acceleration (0–15) from the
+  // corrected bulk source. Real 0/low values are legitimate and kept.
+  const movers = useMemo<ShelfItem[]>(() =>
+    cleanArtists
+      .filter((a) => a.id !== heroId)
+      .map((a) => ({ a, accel: accelOf(a.id) }))
+      .filter((x): x is { a: ArtistWithMetrics; accel: number } => x.accel != null)
+      .sort((x, y) => y.accel - x.accel)
+      .slice(0, SHELF_CAP)
+      .map(({ a, accel }) => ({
+        a, momentum: mom(a.id),
+        secondary: { label: 'Acceleration', value: fmtSigned(accel), tone: accel < 0 ? 'caution' : 'pos', icon: accel < 0 ? 'down' : 'up' },
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cleanArtists, heroId, momentumById, componentsById]);
 
-  const moverGrid = useMemo(() => cleanMovers.slice(0, 6), [cleanMovers]);
+  // Shelf 2 — MOST MOMENTUM: sorted by highest corrected Momentum (who's biggest).
+  const mostMomentum = useMemo<ShelfItem[]>(() =>
+    cleanArtists
+      .filter((a) => a.id !== heroId)
+      .map((a) => ({ a, m: mom(a.id) }))
+      .filter((x): x is { a: ArtistWithMetrics; m: number } => x.m != null && x.m > 0)
+      .sort((x, y) => y.m - x.m)
+      .slice(0, SHELF_CAP)
+      .map(({ a, m }, i) => ({
+        a, momentum: m, rank: i + 1,
+        secondary: { label: 'Listeners', value: `${fmtListeners(a.listeners)} listeners`, tone: 'muted' },
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cleanArtists, heroId, momentumById]);
 
-  // Trending — next band of momentum names (text rows, not gated since no image slot)
-  const trending = useMemo(() => rankedMovers.slice(0, 9), [rankedMovers]);
+  // Shelf 3 — AUDIENCE SURGING: sorted by highest listenersDelta (raw growth — a
+  // distinct cut from Acceleration).
+  const surging = useMemo<ShelfItem[]>(() =>
+    cleanArtists
+      .filter((a) => a.id !== heroId)
+      .map((a) => ({ a, d: a.listenersDelta }))
+      .filter((x): x is { a: ArtistWithMetrics; d: number } => x.d != null && x.d > 0)
+      .sort((x, y) => y.d - x.d)
+      .slice(0, SHELF_CAP)
+      .map(({ a, d }) => ({
+        a, momentum: mom(a.id),
+        secondary: { label: 'Audience', value: `+${fmtListeners(d)}`, tone: 'pos', icon: 'up' },
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cleanArtists, heroId, momentumById]);
 
-  // Cooling off — DATA ONLY, no fabricated A&R prose (audit finding). Large
-  // audiences whose CORRECTED Momentum sits below the pool floor. Honest-empty:
-  // only artists that actually have a stored score can be flagged cooling.
-  const cooling = useMemo(() => {
-    return liveArtists
-      .map((a) => ({ a, m: momentumById.get(a.id) }))
-      .filter((x): x is { a: ArtistWithMetrics; m: number } => x.m != null && x.m < 2.5 && (x.a.listeners ?? 0) >= 250_000)
-      .sort((x, y) => (y.a.listeners ?? 0) - (x.a.listeners ?? 0) || x.m - y.m)
-      .slice(0, 6);
-  }, [liveArtists, momentumById]);
+  // Shelf 4 — LOSING ALTITUDE: sorted ascending by canonical Acceleration (lowest
+  // first). NOTE: live acceleration floors ~2.09 and never goes negative, so this
+  // is currently "least-rising," not "declining" — the down-arrow is shown only
+  // for a genuinely negative value (see handback flag). Real 0/low kept (not filtered).
+  const cooling = useMemo<ShelfItem[]>(() =>
+    cleanArtists
+      .filter((a) => a.id !== heroId)
+      .map((a) => ({ a, accel: accelOf(a.id) }))
+      .filter((x): x is { a: ArtistWithMetrics; accel: number } => x.accel != null)
+      .sort((x, y) => x.accel - y.accel)
+      .slice(0, SHELF_CAP)
+      .map(({ a, accel }) => ({
+        a, momentum: mom(a.id),
+        secondary: { label: 'Acceleration', value: fmtSigned(accel), tone: 'caution', icon: accel < 0 ? 'down' : undefined },
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cleanArtists, heroId, momentumById, componentsById]);
 
-  const leaders = useMemo(
-    () => leaderboard.slice(0, 3).map((e) => ({ rank: e.rank, name: e.displayName || e.handle, points: e.totalPoints })),
-    [leaderboard]
-  );
+  const labelName = profile?.display_name || profile?.handle || 'Your Label';
 
-  const onPrimary = () => {
-    if (user) navigate('/market');
-    else openAuthGate();
-  };
+  // The ONLY auth difference this phase: hero eyebrow + CTA. The shelf spine below
+  // is identical in both states (roster/rank/nudge are later add-backs).
+  const eyebrow = user
+    ? <SectionLabel>{labelName} · Founding Season</SectionLabel>
+    : <SectionLabel>Founding Season · Play free — no signup</SectionLabel>;
+  const cta = user
+    ? (heroPick ? { label: 'See the signal', to: getArtistProfileUrl(heroPick.a.name) } : { label: 'Go to your roster', to: '/roster' })
+    : { label: 'Build your label', onClick: () => openAuthGate() };
 
   return (
     <div style={{ background: V.bg, minHeight: '100%' }}>
-      <style>{`
-        @media (max-width: 900px) {
-          .lh2-hero { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
-      <div style={{ maxWidth: 1320, margin: '0 auto', padding: 'clamp(20px,3vw,36px) clamp(16px,4vw,40px) 96px' }}>
+      <style>{GLOBAL_CSS}</style>
 
-        <EditorialHero
-          featured={featured}
-          featuredMomentum={featured ? mom(featured.id) : undefined}
-          countdown={countdown}
-          windowNumber={currentWindow?.window_number ?? null}
-          topMover={topMover}
-          leaders={leaders}
-          onPrimary={onPrimary}
-        />
+      <FeaturedBand pick={heroPick} momentum={heroPick ? mom(heroPick.a.id) : undefined} eyebrow={eyebrow} cta={cta} />
 
-        <TierCards countdown={countdown} cycleLabel={cycleLabel} />
+      <Shelf
+        title="Movers"
+        subtitle="Rising fastest right now — sorted by Acceleration, the pool's velocity signal."
+        items={movers} loading={loading} viewAllTo="/market"
+      />
+      <Shelf
+        title="Most Momentum"
+        subtitle="Who's biggest right now — ranked by corrected Momentum across the pool."
+        items={mostMomentum} loading={loading} viewAllTo="/market"
+      />
+      <Shelf
+        title="Audience surging"
+        subtitle="Raw listener growth this window — a distinct cut from Acceleration."
+        items={surging} loading={loading} viewAllTo="/market"
+      />
+      <Shelf
+        title="Losing altitude"
+        subtitle="The slowest-accelerating artists in the pool — quiet now, watch the turn."
+        items={cooling} loading={loading} viewAllTo="/market"
+      />
 
-        {/* ── Biggest Movers ── */}
-        <section style={{ marginTop: 56 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
-            <div>
-              <h2 style={{ fontFamily: V.cab, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: V.tp, margin: 0 }}>Biggest Movers</h2>
-              <p style={{ marginTop: 6, fontSize: 13, color: V.ts }}>The strongest directional momentum in the draft pool right now.</p>
-            </div>
-            <Link to="/market" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: V.ts }}>
-              View market <ArrowUpRight size={14} />
-            </Link>
-          </div>
-          {moverGrid.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-              {moverGrid.map((a) => <MoverCard key={a.id} a={a} momentum={mom(a.id)} />)}
-            </div>
-          ) : (
-            <div style={{ ...card, padding: 48, textAlign: 'center', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: V.tm }}>
-              {momentumLoading ? 'Loading Momentum…' : 'Momentum scores post as Dailies settle.'}
-            </div>
-          )}
-        </section>
-
-        {/* ── Trending ── */}
-        <section style={{ marginTop: 56 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <TrendingUp size={16} color={V.cyan} />
-            <h2 style={{ fontFamily: V.cab, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: V.tp, margin: 0 }}>Trending</h2>
-          </div>
-          {trending.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '0 32px' }}>
-              {trending.map((a) => {
-                const m = mom(a.id);
-                return (
-                  <Link key={a.id} to={getArtistProfileUrl(a.name)} className="group" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: `1px solid ${V.borderSub}` }}>
-                    <ArtistImage artistName={a.name} fallbackImage={a.imageUrl ?? undefined} size="sm" alt={a.name} className="h-10 w-10 rounded-lg object-cover" style={{ objectPosition: focalFor(a.name), border: `1px solid ${V.border}` }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: V.tp }}>{a.name}</div>
-                      <div style={{ fontSize: 11, color: V.tm, fontVariantNumeric: 'tabular-nums' }}>{fmtListeners(a.listeners)} listeners</div>
-                    </div>
-                    <div style={{ fontSize: 14, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.cyan }}>{fmtMomentum(m)}</div>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: V.tm, padding: '40px 0', textAlign: 'center' }}>
-              {momentumLoading ? 'Loading Momentum…' : 'Momentum scores post as Dailies settle.'}
-            </div>
-          )}
-        </section>
-
-        {/* ── Cooling Off — DATA ONLY (no fabricated analysis) ── */}
-        {cooling.length > 0 && (
-          <section style={{ marginTop: 56 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <TrendingDown size={16} color={V.red} />
-              <h2 style={{ fontFamily: V.cab, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: V.tp, margin: 0 }}>Cooling Off</h2>
-            </div>
-            <p style={{ fontSize: 13, color: V.ts, marginBottom: 16 }}>Large audiences with momentum below the pool median. Read the table, make the call.</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '0 32px' }}>
-              {cooling.map(({ a, m }) => (
-                <Link key={a.id} to={getArtistProfileUrl(a.name)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: `1px solid ${V.borderSub}` }}>
-                  <ArtistImage artistName={a.name} fallbackImage={a.imageUrl ?? undefined} size="sm" alt={a.name} className="h-10 w-10 rounded-lg object-cover" style={{ objectPosition: focalFor(a.name), border: `1px solid ${V.border}` }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: V.tp }}>{a.name}</div>
-                    <div style={{ fontSize: 11, color: V.tm, fontVariantNumeric: 'tabular-nums' }}>{fmtListeners(a.listeners)} listeners</div>
-                  </div>
-                  <div style={{ fontSize: 14, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: V.red }}>{m.toFixed(1)}</div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ── Rivalry Intelligence — REAL, source-backed (audit-verified) ── */}
-        <div style={{ marginTop: 56 }}>
-          <HomeRivalrySection />
-        </div>
-      </div>
+      <div style={{ height: 'clamp(64px,8vw,112px)' }} />
     </div>
   );
 };

@@ -196,7 +196,7 @@ const BriefingWithPick: React.FC<BriefingWithPickProps> = ({
         <div className="absolute bottom-0 left-0 right-0 px-3 pb-3">
           <div
             className="text-[13px] font-[700] leading-tight"
-            style={{ fontFamily: "'Cabinet Grotesk', sans-serif", color: '#EAEAEA' }}
+            style={{ fontFamily: "var(--font-sans)", color: '#EAEAEA' }}
           >
             {heroArtist.name}
           </div>

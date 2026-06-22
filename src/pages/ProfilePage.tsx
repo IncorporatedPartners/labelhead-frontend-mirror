@@ -293,7 +293,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#444' }}>
             NOT FOUND
           </div>
-          <div style={{ fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 24, fontWeight: 700, color: '#F2F0EB' }}>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 24, fontWeight: 700, color: '#F2F0EB' }}>
             No label found for @{handle}
           </div>
           <Link to="/home" style={{ color: '#00E5FF', fontSize: 13, textDecoration: 'none' }}>
@@ -413,7 +413,7 @@ export const ProfilePage: React.FC = () => {
 
           <div className="flex-1 min-w-0">
             <h1 style={{
-              fontFamily: "'Cabinet Grotesk', sans-serif", fontSize: 30, fontWeight: 800,
+              fontFamily: "var(--font-sans)", fontSize: 30, fontWeight: 800,
               color: '#F2F0EB', margin: 0, lineHeight: 1.1,
             }}>
               {user.display_name || `@${user.handle}`}
